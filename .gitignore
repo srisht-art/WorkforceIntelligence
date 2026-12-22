@@ -1,0 +1,13 @@
+# Windows shortcuts and OS files
+*.lnk
+Thumbs.db
+desktop.ini
+
+# Credentials and local configuration
+.env
+.env.*
+!.env.example
+pgpass.conf
+
+# Scratch validation evidence
+validate_m01_m04_scratch_output.log
