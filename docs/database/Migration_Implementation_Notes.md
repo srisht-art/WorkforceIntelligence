@@ -24,7 +24,7 @@ Single-session SQL scripts cannot prove concurrency safety. Before production ex
 
 | ID | Area | Status | Impact |
 |---|---|---|---|
-| **DB-11** | Idempotency key scope | Pending confirmation | Isolated in `database/pending/M03_idempotency_index_pending.sql` |
+| **DB-11** | Idempotency key scope | **Approved** (SQL pending) | See `WI-DBD-001_Decision_Addendum_OD12_DB11_OD13.md`; isolated in `database/pending/M03_idempotency_index_pending.sql` |
 | **DB-12** | Lock protocol & concurrency | Documented | Application-level lock acquisition + DB `processing_lock` |
 | **DB-13** | Duplicate-group invariants | Implemented in `M03` | Composite FK + `DEFERRABLE` constraint trigger |
 | **DB-14** | Manifest lifecycle | Deferred to `M05` | Not in M01–M04 scope |
