@@ -48,6 +48,8 @@ def build_aggregates(records: list[dict[str, Any]]) -> AggregateBundle:
         role = rec["JobRole"]
         ten_b = derive_tenure_band(rec["YearsAtCompany"])
         attr = rec["Attrition"]
+        if attr not in ("Yes", "No"):
+            raise ValueError(f"Invalid Attrition value in aggregate input: {attr!r}")
         rating = rec["PerformanceRating"]
         yac = rec["YearsAtCompany"]
         yslp = rec["YearsSinceLastPromotion"]

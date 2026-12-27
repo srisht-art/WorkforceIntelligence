@@ -15,7 +15,7 @@ from workforce_intelligence.db.lock import (
     release_lock,
 )
 from workforce_intelligence.publication.aggregator import build_aggregates
-from workforce_intelligence.publication.publisher import publish_snapshot
+from workforce_intelligence.publication.publisher import create_publication_evidence, publish_snapshot
 from workforce_intelligence.publication.recovery import reconcile_uncertain_publication
 
 
@@ -73,7 +73,8 @@ def test_p25_int_01_rolled_back():
         eng.dialect.do_commit = _abort_before_commit
         try:
             with pytest.raises(RuntimeError, match="simulated_rollback"):
-                publish_snapshot(eng, actor, jid, bid, build_aggregates(_sample_records()), "s1", "p1", "r1", "a" * 64)
+                b = build_aggregates(_sample_records())
+            publish_snapshot(eng, actor, jid, bid, b, "s1", "p1", "r1", "a" * 64, create_publication_evidence(jid, "a" * 64, b, expected_checksum="a" * 64, csv_validated=True, privacy_verified=True, suppression_applied=True, t_priv_07_status="BASELINE_FIRST_SNAPSHOT"))
         finally:
             eng.dialect.do_commit = orig_do_commit
             event.remove(eng, "after_cursor_execute", _on_after_cursor_execute)
@@ -135,7 +136,8 @@ def test_p25_int_02_committed_lost_ack():
         eng.dialect.do_commit = _commit_then_lose_ack
         try:
             with pytest.raises(OperationalError, match="lost commit acknowledgement"):
-                publish_snapshot(eng, actor, jid, bid, build_aggregates(_sample_records()), "s1", "p1", "r1", "a" * 64)
+                b = build_aggregates(_sample_records())
+            publish_snapshot(eng, actor, jid, bid, b, "s1", "p1", "r1", "a" * 64, create_publication_evidence(jid, "a" * 64, b, expected_checksum="a" * 64, csv_validated=True, privacy_verified=True, suppression_applied=True, t_priv_07_status="BASELINE_FIRST_SNAPSHOT"))
         finally:
             eng.dialect.do_commit = orig_do_commit
             release_lock(eng, actor)
@@ -181,8 +183,10 @@ def test_p25_int_03_escalate_ineligible_and_pointer_mismatch():
 
         acquire_lock(eng, actor, "PUBLISH", ttl_seconds=60)
         try:
-            s1 = publish_snapshot(eng, actor, j_s1, bid, build_aggregates(_sample_records()), "s1", "p1", "r1", "a" * 64)
-            _s2 = publish_snapshot(eng, actor, j_s2, bid, build_aggregates(_sample_records()), "s1", "p1", "r1", "a" * 64)
+            b1 = build_aggregates(_sample_records())
+            s1 = publish_snapshot(eng, actor, j_s1, bid, b1, "s1", "p1", "r1", "a" * 64, create_publication_evidence(j_s1, "a" * 64, b1, expected_checksum="a" * 64, csv_validated=True, privacy_verified=True, suppression_applied=True, t_priv_07_status="BASELINE_FIRST_SNAPSHOT"))
+            b2 = build_aggregates(_sample_records())
+            _s2 = publish_snapshot(eng, actor, j_s2, bid, b2, "s1", "p1", "r1", "a" * 64, create_publication_evidence(j_s2, "a" * 64, b2, expected_checksum="a" * 64, csv_validated=True, privacy_verified=True, suppression_applied=True, t_priv_07_status="BASELINE_FIRST_SNAPSHOT"))
             with locked_write_transaction(eng, actor) as conn:
                 conn.execute(text("UPDATE wi_pub.active_snapshot_pointer SET active_snapshot_id = :s1, updated_by = :a WHERE pointer_id = 1"), {"s1": s1, "a": actor})
                 conn.execute(text("INSERT INTO wi_pub.published_snapshot (job_id, batch_id, is_eligible_for_reporting) VALUES (:j, :b, FALSE)"), {"j": j_in, "b": bid})

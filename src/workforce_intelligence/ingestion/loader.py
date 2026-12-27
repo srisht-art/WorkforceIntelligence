@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import pandas as pd
+from typing import Any
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
@@ -43,3 +44,51 @@ def load_ingestion_batch(
                 {"bid": batch_id, "rn": int(idx) + 1, "emp": emp_num, "payload": payload_json, "rh": row_hash},
             )
     return int(batch_id)
+
+def load_source_rows(engine: Engine, batch_id: int) -> list[dict[str, Any]]:
+    """Load persisted source records with their actual database-generated IDs."""
+    with engine.connect() as conn:
+        rows = conn.execute(
+            text("""
+                SELECT
+                    source_record_id,
+                    source_row_number,
+                    employee_number,
+                    raw_payload
+                FROM wi_ingest.source_record
+                WHERE batch_id = :batch_id
+                ORDER BY source_row_number
+            """),
+            {"batch_id": batch_id},
+        ).mappings().all()
+
+    if not rows:
+        raise ValueError(
+            f"No source records found for ingestion batch_id={batch_id}"
+        )
+
+    source_rows: list[dict[str, Any]] = []
+
+    for row in rows:
+        payload = row["raw_payload"]
+
+        if isinstance(payload, str):
+            payload = json.loads(payload)
+
+        if not isinstance(payload, dict):
+            raise TypeError(
+                f"Invalid raw_payload for source_record_id="
+                f"{row['source_record_id']}"
+            )
+
+        source_rows.append({
+            "source_record_id": int(row["source_record_id"]),
+            "source_row_number": int(row["source_row_number"]),
+            "employee_number": (
+                None if row["employee_number"] is None
+                else str(row["employee_number"])
+            ),
+            "raw_payload": payload,
+        })
+
+    return source_rows

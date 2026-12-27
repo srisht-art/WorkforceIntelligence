@@ -4,7 +4,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from workforce_intelligence.publication.aggregator import AggregateBundle, build_aggregates
-from workforce_intelligence.publication.publisher import publish_snapshot
+from workforce_intelligence.publication.publisher import PublicationEvidence, create_publication_evidence, publish_snapshot
 
 
 def _sample_records() -> list[dict]:
@@ -40,10 +40,10 @@ def test_empty_aggregate_dataset_rejected():
 
 def test_publish_snapshot_blocks_failed_privacy_gate():
     bundle = build_aggregates(_sample_records())
-    with pytest.raises(ValueError, match="privacy_validation_outcome must be PASSED"):
+    with pytest.raises(ValueError, match="forged or unverified"):
         publish_snapshot(
             MagicMock(), "actor", 1, 1, bundle, "s1", "p1", "r1", "a" * 64,
-            validation_outcome="PASSED", privacy_validation_outcome="FAILED",
+            PublicationEvidence(1, "a" * 64, "bad", "PASSED", "PASSED", True),
         )
 
 
@@ -59,7 +59,13 @@ def test_publish_snapshot_success_path():
     engine = MagicMock()
     engine.begin.return_value.__enter__.return_value = conn
 
-    sid = publish_snapshot(engine, "actor", 10, 20, bundle, "s1", "p1", "r1", "a" * 64)
+    ev = create_publication_evidence(
+        10, "a" * 64, bundle,
+        expected_checksum="a" * 64, csv_validated=True, privacy_verified=True,
+        suppression_applied=True, t_priv_07_status="BASELINE_FIRST_SNAPSHOT",
+    )
+    sid = publish_snapshot(engine, "actor", 10, 20, bundle, "s1", "p1", "r1", "a" * 64, ev)
+    assert sid == 42
     assert sid == 42
     assert conn.execute.call_count == 11
 
@@ -73,7 +79,13 @@ def test_publish_snapshot_idempotent_retry_returns_existing():
     engine = MagicMock()
     engine.begin.return_value.__enter__.return_value = conn
 
-    sid = publish_snapshot(engine, "actor", 10, 20, bundle, "s1", "p1", "r1", "a" * 64)
+    ev = create_publication_evidence(
+        10, "a" * 64, bundle,
+        expected_checksum="a" * 64, csv_validated=True, privacy_verified=True,
+        suppression_applied=True, t_priv_07_status="BASELINE_FIRST_SNAPSHOT",
+    )
+    sid = publish_snapshot(engine, "actor", 10, 20, bundle, "s1", "p1", "r1", "a" * 64, ev)
+    assert sid == 99
     assert sid == 99
     assert conn.execute.call_count == 2
 
@@ -88,6 +100,34 @@ def test_publish_snapshot_mid_tx_failure_propagates_for_rollback():
     engine = MagicMock()
     engine.begin.return_value.__enter__.return_value = conn
 
+    ev = create_publication_evidence(
+        10, "a" * 64, bundle,
+        expected_checksum="a" * 64, csv_validated=True, privacy_verified=True,
+        suppression_applied=True, t_priv_07_status="BASELINE_FIRST_SNAPSHOT",
+    )
     with pytest.raises(RuntimeError, match="DB error mid-publication"):
-        publish_snapshot(engine, "actor", 10, 20, bundle, "s1", "p1", "r1", "a" * 64)
+        publish_snapshot(engine, "actor", 10, 20, bundle, "s1", "p1", "r1", "a" * 64, ev)
+    assert ev.consumed is False
     assert engine.begin.return_value.__exit__.called
+
+
+def test_create_publication_evidence_rejects_unvalidated_or_mismatched_checksum():
+    bundle = build_aggregates(_sample_records())
+    with pytest.raises(ValueError, match="validation, privacy, and suppression must all pass"):
+        create_publication_evidence(
+            10, "a" * 64, bundle,
+            expected_checksum="a" * 64, csv_validated=False, privacy_verified=True,
+            suppression_applied=True, t_priv_07_status="BASELINE_FIRST_SNAPSHOT",
+        )
+    with pytest.raises(ValueError, match="does not match expected_checksum"):
+        create_publication_evidence(
+            10, "a" * 64, bundle,
+            expected_checksum="b" * 64, csv_validated=True, privacy_verified=True,
+            suppression_applied=True, t_priv_07_status="BASELINE_FIRST_SNAPSHOT",
+        )
+    with pytest.raises(ValueError, match="invalid t_priv_07_status"):
+        create_publication_evidence(
+            10, "a" * 64, bundle,
+            expected_checksum="a" * 64, csv_validated=True, privacy_verified=True,
+            suppression_applied=True, t_priv_07_status="UNVERIFIED",
+        )

@@ -69,7 +69,7 @@ def _fake_locked_tx(engine, actor, *_args):
 @patch("workforce_intelligence.orchestration.pipeline.release_lock")
 @patch("workforce_intelligence.orchestration.pipeline.acquire_lock")
 @patch("workforce_intelligence.orchestration.pipeline.publish_snapshot", return_value=55)
-@patch("workforce_intelligence.orchestration.pipeline._apply_privacy_gate")
+@patch("workforce_intelligence.orchestration.pipeline._apply_privacy_gate", side_effect=lambda b, *_args: (b, "BASELINE_FIRST_SNAPSHOT"))
 @patch("workforce_intelligence.orchestration.pipeline.build_aggregates")
 @patch("workforce_intelligence.orchestration.pipeline.load_ingestion_batch", return_value=20)
 def test_run_pipeline_happy_path_and_forced_rerun(
@@ -106,7 +106,7 @@ def _fake_locked_tx(engine, actor, *_args):
 @patch("workforce_intelligence.orchestration.pipeline.release_lock")
 @patch("workforce_intelligence.orchestration.pipeline.acquire_lock")
 @patch("workforce_intelligence.orchestration.pipeline.publish_snapshot")
-@patch("workforce_intelligence.orchestration.pipeline._apply_privacy_gate")
+@patch("workforce_intelligence.orchestration.pipeline._apply_privacy_gate", side_effect=lambda b, *_args: (b, "BASELINE_FIRST_SNAPSHOT"))
 @patch("workforce_intelligence.orchestration.pipeline.build_aggregates")
 @patch("workforce_intelligence.orchestration.pipeline.load_ingestion_batch", return_value=20)
 def test_run_pipeline_skips_release_on_lease_expired(
@@ -139,7 +139,7 @@ def _fake_locked_tx(engine, actor, *_args):
 @patch("workforce_intelligence.orchestration.pipeline.release_lock")
 @patch("workforce_intelligence.orchestration.pipeline.acquire_lock")
 @patch("workforce_intelligence.orchestration.pipeline.publish_snapshot")
-@patch("workforce_intelligence.orchestration.pipeline._apply_privacy_gate")
+@patch("workforce_intelligence.orchestration.pipeline._apply_privacy_gate", side_effect=lambda b, *_args: (b, "BASELINE_FIRST_SNAPSHOT"))
 @patch("workforce_intelligence.orchestration.pipeline.build_aggregates")
 @patch("workforce_intelligence.orchestration.pipeline.load_ingestion_batch", return_value=20)
 def test_run_pipeline_escalate_halts_and_preserves_lock(
@@ -192,7 +192,7 @@ def _fake_locked_tx(engine, actor, *_args):
 @patch("workforce_intelligence.orchestration.pipeline.release_lock")
 @patch("workforce_intelligence.orchestration.pipeline.acquire_lock")
 @patch("workforce_intelligence.orchestration.pipeline.publish_snapshot", return_value=55)
-@patch("workforce_intelligence.orchestration.pipeline._apply_privacy_gate")
+@patch("workforce_intelligence.orchestration.pipeline._apply_privacy_gate", side_effect=lambda b, *_args: (b, "BASELINE_FIRST_SNAPSHOT"))
 @patch("workforce_intelligence.orchestration.pipeline.build_aggregates")
 @patch("workforce_intelligence.orchestration.pipeline.load_ingestion_batch", return_value=20)
 def test_run_pipeline_routes_stages_to_separate_engines(
