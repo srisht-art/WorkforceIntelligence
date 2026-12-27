@@ -1,0 +1,11 @@
+-- =============================================================================
+-- PENDING SQL FRAGMENT: M03_idempotency_index_pending.sql
+-- Status:    PENDING — Blocked on DB-11 (Idempotency key scope confirmation)
+-- Authority: WI-DBD-001 v0.3 §4, PRD v1.7 §6.5, §7.2
+-- Do NOT execute until global-vs-batch idempotency scope is confirmed.
+-- =============================================================================
+
+-- Proposed partial unique index for normal (non-forced, non-failed) runs:
+-- CREATE UNIQUE INDEX IF NOT EXISTS uq_processing_job_idempotency
+--     ON wi_process.processing_job (idempotency_key)
+--     WHERE is_forced_rerun = FALSE AND job_status <> 'FAILED';
