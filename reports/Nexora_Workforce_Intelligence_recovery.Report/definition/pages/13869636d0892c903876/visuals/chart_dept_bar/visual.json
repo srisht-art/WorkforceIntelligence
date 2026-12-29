@@ -51,7 +51,7 @@
         }
       }
     },
-    "objects": {
+    "visualContainerObjects": {
       "title": [
         {
           "properties": {
@@ -65,7 +65,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Visible Headcount Subtotal by Department'"
+                  "Value": "'Visible Headcount by Department (Suppressed Groups Excluded)'"
                 }
               }
             }

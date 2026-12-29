@@ -60,26 +60,12 @@
               },
               "queryRef": "'wi_report vw_workforce_overview'.Visible Headcount Subtotal",
               "nativeQueryRef": "Visible Headcount Subtotal"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "wi_report vw_workforce_overview"
-                    }
-                  },
-                  "Property": "Visible Attrition Rate (%)"
-                }
-              },
-              "queryRef": "'wi_report vw_workforce_overview'.Visible Attrition Rate (%)",
-              "nativeQueryRef": "Visible Attrition Rate (%)"
             }
           ]
         }
       }
     },
-    "objects": {
+    "visualContainerObjects": {
       "title": [
         {
           "properties": {
@@ -93,13 +79,15 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Workforce Overview (Department x Job Level)'"
+                  "Value": "'Visible Headcount: Department x Job Level (Suppressed Groups Excluded)'"
                 }
               }
             }
           }
         }
-      ],
+      ]
+    },
+    "objects": {
       "subTotals": [
         {
           "properties": {

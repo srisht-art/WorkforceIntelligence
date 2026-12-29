@@ -45,9 +45,7 @@ def main() -> None:
         vdir = visuals_dir / vid
         vdir.mkdir(exist_ok=True)
         t_lit = f"'{title}'"
-        objs = {"title": [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}, "text": {"expr": {"Literal": {"Value": t_lit}}}}}]}
-        if extra_objects:
-            objs.update(extra_objects)
+        vc_objs = {"title": [{"properties": {"show": {"expr": {"Literal": {"Value": "true"}}}, "text": {"expr": {"Literal": {"Value": t_lit}}}}}]}
         doc = {
             "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
             "name": vid,
@@ -55,7 +53,8 @@ def main() -> None:
             "visual": {
                 "visualType": vtype,
                 "query": {"queryState": query_state},
-                "objects": objs,
+                "visualContainerObjects": vc_objs,
+                **({"objects": extra_objects} if extra_objects else {}),
             },
         }
         (vdir / "visual.json").write_text(json.dumps(doc, indent=2), encoding="utf-8")
@@ -66,9 +65,7 @@ def main() -> None:
     def proj_c(c: str) -> dict:
         return {"field": col_field(c), "queryRef": f"{QT}.{c}", "nativeQueryRef": c}
 
-    write_visual("kpi_headcount", 0, 40, 40, 440, 140, "card", {"Values": {"projections": [proj_m("Visible Headcount Subtotal")]}}, "Visible Headcount Subtotal (Excludes <10)")
-    write_visual("kpi_attrition_yes", 1, 500, 40, 440, 140, "card", {"Values": {"projections": [proj_m("Visible Attrition Yes Subtotal")]}}, "Visible Attrition Yes (Excludes <10)")
-    write_visual("kpi_attrition_rate", 2, 960, 40, 440, 140, "card", {"Values": {"projections": [proj_m("Visible Attrition Rate (%)")]}}, "Visible Attrition Rate (Unsuppressed Cells)")
+    write_visual("kpi_headcount", 0, 40, 40, 440, 140, "card", {"Values": {"projections": [proj_m("Visible Headcount Subtotal")]}}, "Visible Headcount (Suppressed Groups Excluded)")
 
     for idx, (vid, col, label) in enumerate([
         ("slicer_department", "department", "Department"),
@@ -76,23 +73,25 @@ def main() -> None:
         ("slicer_gender", "gender", "Gender"),
         ("slicer_age_band", "age_band", "Age Band"),
     ]):
-        write_visual(vid, 3 + idx, 1440, 40 + idx * 110, 440, 95, "slicer", {"Data": {"projections": [proj_c(col)]}}, label)
+        write_visual(vid, 3 + idx, 1440, 40 + idx * 110, 440, 95, "slicer", {"Values": {"projections": [proj_c(col)]}}, label, extra_objects={
+            "data": [{"properties": {"mode": {"expr": {"Literal": {"Value": "'Dropdown'"}}}}}]
+        })
 
     write_visual("chart_dept_bar", 7, 40, 210, 660, 380, "clusteredBarChart", {
         "Category": {"projections": [proj_c("department")]},
         "Y": {"projections": [proj_m("Visible Headcount Subtotal")]},
-    }, "Visible Headcount Subtotal by Department")
+    }, "Visible Headcount by Department (Suppressed Groups Excluded)")
 
-    write_visual("chart_age_gender", 8, 740, 210, 660, 380, "stackedColumnChart", {
+    write_visual("chart_age_gender", 8, 740, 210, 660, 380, "columnChart", {
         "Category": {"projections": [proj_c("age_band")]},
         "Series": {"projections": [proj_c("gender")]},
         "Y": {"projections": [proj_m("Visible Headcount Subtotal")]},
-    }, "Visible Headcount Subtotal by Age Band & Gender")
+    }, "Visible Headcount by Age Band & Gender (Suppressed Groups Excluded)")
 
     write_visual("matrix_dept_level", 9, 40, 620, 1360, 420, "pivotTable", {
         "Rows": {"projections": [proj_c("department"), proj_c("job_level")]},
-        "Values": {"projections": [proj_m("Visible Headcount Subtotal"), proj_m("Visible Attrition Rate (%)")]},
-    }, "Workforce Overview (Department x Job Level)", extra_objects={
+        "Values": {"projections": [proj_m("Visible Headcount Subtotal")]},
+    }, "Visible Headcount: Department x Job Level (Suppressed Groups Excluded)", extra_objects={
         "subTotals": [{"properties": {"rowSubtotals": {"expr": {"Literal": {"Value": "false"}}}, "columnSubtotals": {"expr": {"Literal": {"Value": "false"}}}}}]
     })
 

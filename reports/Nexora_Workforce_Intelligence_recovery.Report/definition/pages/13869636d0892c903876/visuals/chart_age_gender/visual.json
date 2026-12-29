@@ -10,7 +10,7 @@
     "tabOrder": 8
   },
   "visual": {
-    "visualType": "stackedColumnChart",
+    "visualType": "columnChart",
     "query": {
       "queryState": {
         "Category": {
@@ -69,7 +69,7 @@
         }
       }
     },
-    "objects": {
+    "visualContainerObjects": {
       "title": [
         {
           "properties": {
@@ -83,7 +83,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Visible Headcount Subtotal by Age Band & Gender'"
+                  "Value": "'Visible Headcount by Age Band & Gender (Suppressed Groups Excluded)'"
                 }
               }
             }
