@@ -1,0 +1,59 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "slicer_job_level",
+  "position": {
+    "x": 1440,
+    "y": 150,
+    "z": 0,
+    "height": 95,
+    "width": 440,
+    "tabOrder": 4
+  },
+  "visual": {
+    "visualType": "slicer",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "wi_report vw_workforce_overview"
+                    }
+                  },
+                  "Property": "job_level"
+                }
+              },
+              "queryRef": "'wi_report vw_workforce_overview'.job_level",
+              "nativeQueryRef": "job_level"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Job Level'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

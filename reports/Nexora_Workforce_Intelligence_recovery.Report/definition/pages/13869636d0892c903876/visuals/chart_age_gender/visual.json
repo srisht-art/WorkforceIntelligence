@@ -1,0 +1,95 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "chart_age_gender",
+  "position": {
+    "x": 740,
+    "y": 210,
+    "z": 0,
+    "height": 380,
+    "width": 660,
+    "tabOrder": 8
+  },
+  "visual": {
+    "visualType": "stackedColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "wi_report vw_workforce_overview"
+                    }
+                  },
+                  "Property": "age_band"
+                }
+              },
+              "queryRef": "'wi_report vw_workforce_overview'.age_band",
+              "nativeQueryRef": "age_band"
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "wi_report vw_workforce_overview"
+                    }
+                  },
+                  "Property": "gender"
+                }
+              },
+              "queryRef": "'wi_report vw_workforce_overview'.gender",
+              "nativeQueryRef": "gender"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "wi_report vw_workforce_overview"
+                    }
+                  },
+                  "Property": "Visible Headcount Subtotal"
+                }
+              },
+              "queryRef": "'wi_report vw_workforce_overview'.Visible Headcount Subtotal",
+              "nativeQueryRef": "Visible Headcount Subtotal"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Visible Headcount Subtotal by Age Band & Gender'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
