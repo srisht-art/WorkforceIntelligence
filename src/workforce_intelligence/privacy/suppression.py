@@ -276,6 +276,27 @@ def find_small_hidden_sums(equations: list, suppressed: set, cell_map: dict, thr
     return found
 
 
+def _restore_unneeded(equations: list, suppressed: set, cell_map: dict, threshold: int) -> set:
+    """Show again every complementary cell that is not needed, largest groups first."""
+    units: dict = {}
+    for view, dt in suppressed:
+        base, _, part = view.partition(":")
+        units.setdefault((base, dt, bool(part)), []).append((view, dt))
+    for keys in sorted(units.values(), key=lambda u: (-max(cell_map.get(k, 0) for k in u), sorted(u))):
+        if any(0 < cell_map.get(k, 0) < threshold for k in keys):
+            continue
+        trial = suppressed - set(keys)
+        closed = set(trial)
+        _close_attrition(closed, cell_map)
+        if (
+            closed == trial
+            and not find_small_hidden_sums(equations, trial, cell_map, threshold)
+            and not find_uniquely_reconstructible_vars(equations, trial)
+        ):
+            suppressed = trial
+    return suppressed
+
+
 def apply_global_complementary_suppression(
     cells: list[Cell],
     equations: list[dict[tuple[str, tuple[str, ...]], int]],
@@ -304,7 +325,7 @@ def apply_global_complementary_suppression(
 
         recon = find_uniquely_reconstructible_vars(equations, suppressed)
         if not recon:
-            return suppressed
+            return _restore_unneeded(equations, suppressed, cell_map, threshold)
 
         candidates: list[tuple[int, tuple[str, ...], str]] = []
         for eq in equations:
