@@ -1,21 +1,24 @@
 table 'wi_report vw_attrition_by_tenure'
 	lineageTag: 97ee2a0c-5ff3-42b2-a790-8c80e0d02333
 
-	measure 'Tenure Attrition Rate' =
+	measure 'Tenure Attrition Rate' = ```
 			VAR r = FILTER ( 'wi_report vw_attrition_by_tenure', NOT ISBLANK ( 'wi_report vw_attrition_by_tenure'[attrition_yes_count] ) && NOT ISBLANK ( 'wi_report vw_attrition_by_tenure'[attrition_no_count] ) )
 			RETURN DIVIDE ( SUMX ( r, 'wi_report vw_attrition_by_tenure'[attrition_yes_count] ), SUMX ( r, 'wi_report vw_attrition_by_tenure'[attrition_yes_count] + 'wi_report vw_attrition_by_tenure'[attrition_no_count] ) )
+			```
 		formatString: 0.0%
 		lineageTag: 6239839f-3cb4-43cf-b476-77774f0a389a
 
-	measure 'Tenure Headcount' =
+	measure 'Tenure Headcount' = ```
 			VAR r = FILTER ( 'wi_report vw_attrition_by_tenure', NOT ISBLANK ( 'wi_report vw_attrition_by_tenure'[attrition_yes_count] ) && NOT ISBLANK ( 'wi_report vw_attrition_by_tenure'[attrition_no_count] ) )
 			RETURN SUMX ( r, 'wi_report vw_attrition_by_tenure'[headcount] )
+			```
 		formatString: #,0
 		lineageTag: e08ed813-c0b3-4f21-9e4c-939504221196
 
-	measure 'Tenure Leavers' =
+	measure 'Tenure Leavers' = ```
 			VAR r = FILTER ( 'wi_report vw_attrition_by_tenure', NOT ISBLANK ( 'wi_report vw_attrition_by_tenure'[attrition_yes_count] ) && NOT ISBLANK ( 'wi_report vw_attrition_by_tenure'[attrition_no_count] ) )
 			RETURN SUMX ( r, 'wi_report vw_attrition_by_tenure'[attrition_yes_count] )
+			```
 		formatString: #,0
 		lineageTag: 6f52d53d-17ba-45e1-9e0a-3cda17eda581
 
@@ -86,9 +89,10 @@ table 'wi_report vw_attrition_by_tenure'
 		source =
 				let
 				  Source = PostgreSQL.Database("127.0.0.1:5432", "workforce_intelligence_scratch"),
-				  #"Navigation 1" = Source{[Schema = "wi_report", Item = "vw_attrition_by_tenure"]}[Data]
+				  #"Navigation 1" = Source{[Schema = "wi_report", Item = "vw_attrition_by_tenure"]}[Data],
+				  #"Labelled" = Table.TransformColumns(#"Navigation 1", {{"tenure_band", each Record.FieldOrDefault([T1 = "T1: 0-1 years", T2 = "T2: 2-5 years", T3 = "T3: 6-10 years", T4 = "T4: 11+ years"], _, _), type text}})
 				in
-				  #"Navigation 1"
+				  #"Labelled"
 
 	annotation PBI_ResultType = Table
 

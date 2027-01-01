@@ -1,6 +1,31 @@
 table vw_compensation_performance
 	lineageTag: 40a7b573-478d-4af4-b5fd-769fc3972d11
 
+	measure 'Group Employees' = ```
+			IF ( COUNTROWS ( 'vw_compensation_performance' ) = 1, MAX ( 'vw_compensation_performance'[eligible_employee_count] ) )
+			```
+		formatString: #,0
+		lineageTag: fa095b3a-00e8-408e-b448-ca35ffd9c099
+
+	measure 'Group Median Income' = ```
+			IF ( COUNTROWS ( 'vw_compensation_performance' ) = 1, MAX ( 'vw_compensation_performance'[median_monthly_income] ) )
+			```
+		formatString: #,0
+		lineageTag: 86d3037a-08be-477d-a357-597ee9667990
+
+	measure 'Group Mean Income' = ```
+			IF ( COUNTROWS ( 'vw_compensation_performance' ) = 1, MAX ( 'vw_compensation_performance'[mean_monthly_income] ) )
+			```
+		formatString: #,0
+		lineageTag: 5c6b2843-01c0-4a38-b0f8-b6e73b06fb1a
+
+	measure 'Weighted Mean Income' = ```
+			VAR r = FILTER ( 'vw_compensation_performance', NOT ISBLANK ( 'vw_compensation_performance'[mean_monthly_income] ) && NOT ISBLANK ( 'vw_compensation_performance'[eligible_employee_count] ) )
+			RETURN DIVIDE ( SUMX ( r, 'vw_compensation_performance'[mean_monthly_income] * 'vw_compensation_performance'[eligible_employee_count] ), SUMX ( r, 'vw_compensation_performance'[eligible_employee_count] ) )
+			```
+		formatString: #,0
+		lineageTag: 1418c9fa-f2aa-4763-a439-2cbd333589cc
+
 	column snapshot_id
 		dataType: int64
 		formatString: 0
@@ -30,7 +55,7 @@ table vw_compensation_performance
 		dataType: int64
 		formatString: 0
 		lineageTag: 05679ad3-892e-45fb-ba6c-f92350069820
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: performance_rating
 
 		annotation SummarizationSetBy = Automatic

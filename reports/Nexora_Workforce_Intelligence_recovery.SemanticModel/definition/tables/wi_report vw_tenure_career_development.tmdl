@@ -1,6 +1,38 @@
 table 'wi_report vw_tenure_career_development'
 	lineageTag: 1f74a924-d960-4805-985a-70ee796af84f
 
+	measure 'Group Headcount' = ```
+			IF ( COUNTROWS ( 'wi_report vw_tenure_career_development' ) = 1, MAX ( 'wi_report vw_tenure_career_development'[headcount] ) )
+			```
+		formatString: #,0
+		lineageTag: c09748b0-16ec-44ec-b879-16558c2ce3a5
+
+	measure 'Group Years at Company' = ```
+			IF ( COUNTROWS ( 'wi_report vw_tenure_career_development' ) = 1, MAX ( 'wi_report vw_tenure_career_development'[mean_years_at_company] ) )
+			```
+		formatString: 0.0
+		lineageTag: a3ae25f5-1cec-4af9-a25e-0ffad8301f30
+
+	measure 'Group Years Since Promotion' = ```
+			IF ( COUNTROWS ( 'wi_report vw_tenure_career_development' ) = 1, MAX ( 'wi_report vw_tenure_career_development'[mean_years_since_last_promotion] ) )
+			```
+		formatString: 0.0
+		lineageTag: 54aa3f06-4b3f-4864-8ac8-15f0bdf7aae6
+
+	measure 'Avg Years at Company' = ```
+			VAR r = FILTER ( 'wi_report vw_tenure_career_development', NOT ISBLANK ( 'wi_report vw_tenure_career_development'[mean_years_at_company] ) && NOT ISBLANK ( 'wi_report vw_tenure_career_development'[headcount] ) )
+			RETURN DIVIDE ( SUMX ( r, 'wi_report vw_tenure_career_development'[mean_years_at_company] * 'wi_report vw_tenure_career_development'[headcount] ), SUMX ( r, 'wi_report vw_tenure_career_development'[headcount] ) )
+			```
+		formatString: 0.0
+		lineageTag: efa519cd-c6ce-4a04-91ab-7a03de72d194
+
+	measure 'Avg Years Since Promotion' = ```
+			VAR r = FILTER ( 'wi_report vw_tenure_career_development', NOT ISBLANK ( 'wi_report vw_tenure_career_development'[mean_years_since_last_promotion] ) && NOT ISBLANK ( 'wi_report vw_tenure_career_development'[headcount] ) )
+			RETURN DIVIDE ( SUMX ( r, 'wi_report vw_tenure_career_development'[mean_years_since_last_promotion] * 'wi_report vw_tenure_career_development'[headcount] ), SUMX ( r, 'wi_report vw_tenure_career_development'[headcount] ) )
+			```
+		formatString: 0.0
+		lineageTag: 50be9aec-d343-4456-9963-6deb2394c817
+
 	column snapshot_id
 		dataType: int64
 		formatString: 0
@@ -68,9 +100,10 @@ table 'wi_report vw_tenure_career_development'
 		source =
 				let
 				  Source = PostgreSQL.Database("127.0.0.1:5432", "workforce_intelligence_scratch"),
-				  #"Navigation 1" = Source{[Schema = "wi_report", Item = "vw_tenure_career_development"]}[Data]
+				  #"Navigation 1" = Source{[Schema = "wi_report", Item = "vw_tenure_career_development"]}[Data],
+				  #"Labelled" = Table.TransformColumns(#"Navigation 1", {{"tenure_band", each Record.FieldOrDefault([T1 = "T1: 0-1 years", T2 = "T2: 2-5 years", T3 = "T3: 6-10 years", T4 = "T4: 11+ years"], _, _), type text}})
 				in
-				  #"Navigation 1"
+				  #"Labelled"
 
 	annotation PBI_ResultType = Table
 
