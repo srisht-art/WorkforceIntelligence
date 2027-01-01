@@ -133,14 +133,15 @@ def apply_privacy_gate_to_bundle(bundle: object) -> object:
     cp_sup = {k for k in global_sup if k[0] == "vw_compensation_performance"}
     tc_sup = {k for k in global_sup if k[0] == "vw_tenure_career_development"}
 
+    hidden_attr = {(k[0].split(":")[0], k[1]) for k in global_sup if ":" in k[0]}
+
     new_wo = []
     for r in bundle.workforce_overview:
         key = ("vw_workforce_overview", (str(r["department"]), str(r["job_level"]), str(r["gender"]), str(r["age_band"])))
         if key in wo_sup:
             new_wo.append({**r, "headcount": None, "attrition_yes_count": None, "attrition_no_count": None, "attrition_share_pct": None})
         else:
-            yes_v, no_v = r["attrition_yes_count"], r["attrition_no_count"]
-            if (yes_v is not None and 0 < int(yes_v) < T_GENERAL) or (no_v is not None and 0 < int(no_v) < T_GENERAL):
+            if key in hidden_attr:
                 new_wo.append({**r, "attrition_yes_count": None, "attrition_no_count": None, "attrition_share_pct": None})
             else:
                 new_wo.append(dict(r))
@@ -151,8 +152,7 @@ def apply_privacy_gate_to_bundle(bundle: object) -> object:
         if key in dr_sup:
             new_dr.append({**r, "headcount": None, "attrition_yes_count": None, "attrition_no_count": None, "attrition_share_pct": None})
         else:
-            yes_v, no_v = r["attrition_yes_count"], r["attrition_no_count"]
-            if (yes_v is not None and 0 < int(yes_v) < T_GENERAL) or (no_v is not None and 0 < int(no_v) < T_GENERAL):
+            if key in hidden_attr:
                 new_dr.append({**r, "attrition_yes_count": None, "attrition_no_count": None, "attrition_share_pct": None})
             else:
                 new_dr.append(dict(r))
@@ -163,8 +163,7 @@ def apply_privacy_gate_to_bundle(bundle: object) -> object:
         if key in dt_sup:
             new_dt.append({**r, "headcount": None, "attrition_yes_count": None, "attrition_no_count": None, "attrition_share_pct": None})
         else:
-            yes_v, no_v = r["attrition_yes_count"], r["attrition_no_count"]
-            if (yes_v is not None and 0 < int(yes_v) < T_GENERAL) or (no_v is not None and 0 < int(no_v) < T_GENERAL):
+            if key in hidden_attr:
                 new_dt.append({**r, "attrition_yes_count": None, "attrition_no_count": None, "attrition_share_pct": None})
             else:
                 new_dt.append(dict(r))
@@ -248,12 +247,41 @@ def find_uniquely_reconstructible_vars(
     return reconstructible
 
 
+_ATTR_VIEWS = ("vw_workforce_overview", "vw_attrition_by_role", "vw_attrition_by_tenure")
+
+
+def _close_attrition(suppressed: set, cell_map: dict) -> None:
+    """Hide leavers and stayers together, and hide both when the headcount is hidden."""
+    for view, dt in list(suppressed):
+        base = view.split(":")[0]
+        if base not in _ATTR_VIEWS:
+            continue
+        for suffix in (":attrition_yes", ":attrition_no"):
+            if (base + suffix, dt) in cell_map:
+                suppressed.add((base + suffix, dt))
+
+
+def find_small_hidden_sums(equations: list, suppressed: set, cell_map: dict, threshold: int = T_GENERAL) -> list:
+    """Return (hidden_side, other_side) where a fully visible total exposes 1..threshold-1 hidden people."""
+    found = []
+    for eq in equations:
+        plus = [k for k, c in eq.items() if c > 0]
+        minus = [k for k, c in eq.items() if c < 0]
+        for side, other in ((plus, minus), (minus, plus)):
+            if any(k in suppressed for k in other):
+                continue
+            hidden = sum(cell_map.get(k, 0) for k in side if k in suppressed)
+            if 0 < hidden < threshold:
+                found.append((side, other))
+    return found
+
+
 def apply_global_complementary_suppression(
     cells: list[Cell],
     equations: list[dict[tuple[str, tuple[str, ...]], int]],
     threshold: int = T_GENERAL,
 ) -> set[tuple[str, tuple[str, ...]]]:
-    """Iteratively suppress until no suppressed cell is uniquely reconstructible via RREF."""
+    """Suppress until no hidden cell, or small sum of hidden cells, can be derived from published totals."""
     from workforce_intelligence.privacy.verifier import PrivacyVerificationError
 
     cell_map = {(c.view_name, c.dimension_tuple): c.count for c in cells}
@@ -262,6 +290,18 @@ def apply_global_complementary_suppression(
     }
 
     while True:
+        _close_attrition(suppressed, cell_map)
+        small = find_small_hidden_sums(equations, suppressed, cell_map, threshold)
+        if small:
+            side, other = small[0]
+            pool = [k for k in side if k not in suppressed and cell_map.get(k, 0) > 0] or [
+                k for k in other if cell_map.get(k, 0) > 0
+            ]
+            if not pool:
+                raise PrivacyVerificationError(f"Fail-closed: no complementary suppression candidate for small hidden sum in {side}")
+            suppressed.add(min(pool, key=lambda k: (cell_map[k], k[1], k[0])))
+            continue
+
         recon = find_uniquely_reconstructible_vars(equations, suppressed)
         if not recon:
             return suppressed
@@ -331,6 +371,28 @@ def build_all_equations(bundle: object) -> list[dict[tuple[str, tuple[str, ...]]
         for m in dt_by_dept[dept]:
             eq_rt[m] = -1
         equations.append(eq_rt)
+
+    # Finer totals: job role and tenure band subtotals are published too
+    def link(parent: tuple, children: list) -> None:
+        if children:
+            equations.append({parent: 1, **{c: -1 for c in children}})
+
+    for parents in dr_by_dept.values():
+        for view, (dept, role) in parents:
+            for child_map in (cp_by_dept, tc_by_dept):
+                link((view, (dept, role)), [k for k in child_map[dept] if k[1][1] == role])
+    for parents in dt_by_dept.values():
+        for view, (dept, band) in parents:
+            link((view, (dept, band)), [k for k in tc_by_dept[dept] if k[1][2] == band])
+
+    # Department leaver and stayer totals must agree across the three attrition views
+    for dept in depts:
+        for suffix in (":attrition_yes", ":attrition_no"):
+            sides = [
+                [(v + suffix, dt) for v, dt in m[dept]] for m in (wo_by_dept, dr_by_dept, dt_by_dept)
+            ]
+            for a, b in ((0, 1), (0, 2), (1, 2)):
+                equations.append({**{k: 1 for k in sides[a]}, **{k: -1 for k in sides[b]}})
 
     # Attrition identities
     for r in bundle.workforce_overview:
