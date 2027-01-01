@@ -23,7 +23,8 @@ _EVIDENCE_TOKEN = object()
 def compute_bundle_digest(bundle: AggregateBundle) -> str:
     payload = {
         "workforce_overview": bundle.workforce_overview,
-        "attrition_patterns": bundle.attrition_patterns,
+        "attrition_by_role": bundle.attrition_by_role,
+        "attrition_by_tenure": bundle.attrition_by_tenure,
         "compensation_performance": bundle.compensation_performance,
         "tenure_career_development": bundle.tenure_career_development,
     }
@@ -157,13 +158,25 @@ def publish_snapshot(
                 {"sid": snapshot_id, **r},
             )
 
-        for r in bundle.attrition_patterns:
+        for r in bundle.attrition_by_role:
             conn.execute(
                 text("""
-                    INSERT INTO wi_report.agg_attrition_patterns
-                        (snapshot_id, department, job_role, gender, age_band, tenure_band, headcount,
+                    INSERT INTO wi_report.agg_attrition_by_role
+                        (snapshot_id, department, job_role, headcount,
                          attrition_yes_count, attrition_no_count, attrition_share_pct)
-                    VALUES (:sid, :department, :job_role, :gender, :age_band, :tenure_band, :headcount,
+                    VALUES (:sid, :department, :job_role, :headcount,
+                            :attrition_yes_count, :attrition_no_count, :attrition_share_pct)
+                """),
+                {"sid": snapshot_id, **r},
+            )
+
+        for r in bundle.attrition_by_tenure:
+            conn.execute(
+                text("""
+                    INSERT INTO wi_report.agg_attrition_by_tenure
+                        (snapshot_id, department, tenure_band, headcount,
+                         attrition_yes_count, attrition_no_count, attrition_share_pct)
+                    VALUES (:sid, :department, :tenure_band, :headcount,
                             :attrition_yes_count, :attrition_no_count, :attrition_share_pct)
                 """),
                 {"sid": snapshot_id, **r},

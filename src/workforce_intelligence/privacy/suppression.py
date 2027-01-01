@@ -85,9 +85,13 @@ def apply_privacy_gate_to_bundle(bundle: object) -> object:
         Cell("vw_workforce_overview", (str(r["department"]), str(r["job_level"]), str(r["gender"]), str(r["age_band"])), int(r["headcount"]))
         for r in bundle.workforce_overview
     ]
-    ap_cells = [
-        Cell("vw_attrition_patterns", (str(r["department"]), str(r["job_role"]), str(r["gender"]), str(r["age_band"]), str(r["tenure_band"])), int(r["headcount"]))
-        for r in bundle.attrition_patterns
+    dr_cells = [
+        Cell("vw_attrition_by_role", (str(r["department"]), str(r["job_role"])), int(r["headcount"]))
+        for r in bundle.attrition_by_role
+    ]
+    dt_cells = [
+        Cell("vw_attrition_by_tenure", (str(r["department"]), str(r["tenure_band"])), int(r["headcount"]))
+        for r in bundle.attrition_by_tenure
     ]
     cp_cells = [
         Cell("vw_compensation_performance", (str(r["department"]), str(r["job_role"]), str(r["performance_rating"])), int(r["eligible_employee_count"]))
@@ -105,19 +109,27 @@ def apply_privacy_gate_to_bundle(bundle: object) -> object:
         Cell("vw_workforce_overview:attrition_no", (str(r["department"]), str(r["job_level"]), str(r["gender"]), str(r["age_band"])), int(r["attrition_no_count"]))
         for r in bundle.workforce_overview
     ]
-    ap_attr_cells = [
-        Cell("vw_attrition_patterns:attrition_yes", (str(r["department"]), str(r["job_role"]), str(r["gender"]), str(r["age_band"]), str(r["tenure_band"])), int(r["attrition_yes_count"]))
-        for r in bundle.attrition_patterns
+    dr_attr_cells = [
+        Cell("vw_attrition_by_role:attrition_yes", (str(r["department"]), str(r["job_role"])), int(r["attrition_yes_count"]))
+        for r in bundle.attrition_by_role
     ] + [
-        Cell("vw_attrition_patterns:attrition_no", (str(r["department"]), str(r["job_role"]), str(r["gender"]), str(r["age_band"]), str(r["tenure_band"])), int(r["attrition_no_count"]))
-        for r in bundle.attrition_patterns
+        Cell("vw_attrition_by_role:attrition_no", (str(r["department"]), str(r["job_role"])), int(r["attrition_no_count"]))
+        for r in bundle.attrition_by_role
+    ]
+    dt_attr_cells = [
+        Cell("vw_attrition_by_tenure:attrition_yes", (str(r["department"]), str(r["tenure_band"])), int(r["attrition_yes_count"]))
+        for r in bundle.attrition_by_tenure
+    ] + [
+        Cell("vw_attrition_by_tenure:attrition_no", (str(r["department"]), str(r["tenure_band"])), int(r["attrition_no_count"]))
+        for r in bundle.attrition_by_tenure
     ]
 
-    all_cells = wo_cells + ap_cells + cp_cells + tc_cells + wo_attr_cells + ap_attr_cells
+    all_cells = wo_cells + dr_cells + dt_cells + cp_cells + tc_cells + wo_attr_cells + dr_attr_cells + dt_attr_cells
     all_eqs = build_all_equations(bundle)
     global_sup = apply_global_complementary_suppression(all_cells, all_eqs, threshold=T_GENERAL)
     wo_sup = {k for k in global_sup if k[0] == "vw_workforce_overview"}
-    ap_sup = {k for k in global_sup if k[0] == "vw_attrition_patterns"}
+    dr_sup = {k for k in global_sup if k[0] == "vw_attrition_by_role"}
+    dt_sup = {k for k in global_sup if k[0] == "vw_attrition_by_tenure"}
     cp_sup = {k for k in global_sup if k[0] == "vw_compensation_performance"}
     tc_sup = {k for k in global_sup if k[0] == "vw_tenure_career_development"}
 
@@ -133,17 +145,29 @@ def apply_privacy_gate_to_bundle(bundle: object) -> object:
             else:
                 new_wo.append(dict(r))
 
-    new_ap = []
-    for r in bundle.attrition_patterns:
-        key = ("vw_attrition_patterns", (str(r["department"]), str(r["job_role"]), str(r["gender"]), str(r["age_band"]), str(r["tenure_band"])))
-        if key in ap_sup:
-            new_ap.append({**r, "headcount": None, "attrition_yes_count": None, "attrition_no_count": None, "attrition_share_pct": None})
+    new_dr = []
+    for r in bundle.attrition_by_role:
+        key = ("vw_attrition_by_role", (str(r["department"]), str(r["job_role"])))
+        if key in dr_sup:
+            new_dr.append({**r, "headcount": None, "attrition_yes_count": None, "attrition_no_count": None, "attrition_share_pct": None})
         else:
             yes_v, no_v = r["attrition_yes_count"], r["attrition_no_count"]
             if (yes_v is not None and 0 < int(yes_v) < T_GENERAL) or (no_v is not None and 0 < int(no_v) < T_GENERAL):
-                new_ap.append({**r, "attrition_yes_count": None, "attrition_no_count": None, "attrition_share_pct": None})
+                new_dr.append({**r, "attrition_yes_count": None, "attrition_no_count": None, "attrition_share_pct": None})
             else:
-                new_ap.append(dict(r))
+                new_dr.append(dict(r))
+
+    new_dt = []
+    for r in bundle.attrition_by_tenure:
+        key = ("vw_attrition_by_tenure", (str(r["department"]), str(r["tenure_band"])))
+        if key in dt_sup:
+            new_dt.append({**r, "headcount": None, "attrition_yes_count": None, "attrition_no_count": None, "attrition_share_pct": None})
+        else:
+            yes_v, no_v = r["attrition_yes_count"], r["attrition_no_count"]
+            if (yes_v is not None and 0 < int(yes_v) < T_GENERAL) or (no_v is not None and 0 < int(no_v) < T_GENERAL):
+                new_dt.append({**r, "attrition_yes_count": None, "attrition_no_count": None, "attrition_share_pct": None})
+            else:
+                new_dt.append(dict(r))
     new_cp = [
         {**r, "eligible_employee_count": None, "sum_monthly_income": None, "mean_monthly_income": None, "median_monthly_income": None}
         if ("vw_compensation_performance", (str(r["department"]), str(r["job_role"]), str(r["performance_rating"]))) in cp_sup
@@ -166,7 +190,7 @@ def apply_privacy_gate_to_bundle(bundle: object) -> object:
 
     from workforce_intelligence.privacy.verifier import verify_transformed_bundle
 
-    transformed = AggregateBundle(new_wo, new_ap, new_cp, new_tc)
+    transformed = AggregateBundle(new_wo, new_dr, new_dt, new_cp, new_tc)
     verify_transformed_bundle(transformed, all_eqs)
     return transformed
 
@@ -260,73 +284,63 @@ def apply_global_complementary_suppression(
 
 
 def build_all_equations(bundle: object) -> list[dict[tuple[str, tuple[str, ...]], int]]:
-    """Build only genuinely observable cross-view equivalence equations (EQ-XV-01, EQ-XV-02).
-
-    CP is excluded because it filters out employees with missing MonthlyIncome.
-    Within-view marginals are excluded unless an independent unsuppressed subtotal is exposed.
-    """
+    """Build cross-view equivalence equations (WO, by_role, by_tenure, CP, TC) and attrition identities."""
     from workforce_intelligence.privacy.verifier import PrivacyVerificationError
     from workforce_intelligence.publication.aggregator import AggregateBundle
 
     assert isinstance(bundle, AggregateBundle)
     equations: list[dict[tuple[str, tuple[str, ...]], int]] = []
 
-    # EQ-XV-01: WO <-> AP on (department, gender, age_band) — identical accepted population
-    wo_xv1: dict[tuple[str, str, str], list[tuple[str, tuple[str, ...]]]] = {}
+    wo_by_dept: dict[str, list[tuple[str, tuple[str, ...]]]] = {}
     for r in bundle.workforce_overview:
         dt = (str(r["department"]), str(r["job_level"]), str(r["gender"]), str(r["age_band"]))
-        wo_xv1.setdefault((dt[0], dt[2], dt[3]), []).append(("vw_workforce_overview", dt))
-    ap_xv1: dict[tuple[str, str, str], list[tuple[str, tuple[str, ...]]]] = {}
-    for r in bundle.attrition_patterns:
-        dt = (str(r["department"]), str(r["job_role"]), str(r["gender"]), str(r["age_band"]), str(r["tenure_band"]))
-        ap_xv1.setdefault((dt[0], dt[2], dt[3]), []).append(("vw_attrition_patterns", dt))
-    if set(wo_xv1) != set(ap_xv1):
-        raise PrivacyVerificationError("EQ-XV-01 FAIL: unmatched cohorts between WO and AP")
-    wo_hc_map = {("vw_workforce_overview", (str(r["department"]), str(r["job_level"]), str(r["gender"]), str(r["age_band"]))): int(r["headcount"] or 0) for r in bundle.workforce_overview}
-    ap_hc_map = {("vw_attrition_patterns", (str(r["department"]), str(r["job_role"]), str(r["gender"]), str(r["age_band"]), str(r["tenure_band"]))): int(r["headcount"] or 0) for r in bundle.attrition_patterns}
-    tc_hc_map = {("vw_tenure_career_development", (str(r["department"]), str(r["job_role"]), str(r["tenure_band"]))): int(r["headcount"] or 0) for r in bundle.tenure_career_development}
+        wo_by_dept.setdefault(dt[0], []).append(("vw_workforce_overview", dt))
 
-    for cohort in wo_xv1:
-        if sum(wo_hc_map[m] for m in wo_xv1[cohort]) != sum(ap_hc_map[m] for m in ap_xv1[cohort]):
-            raise PrivacyVerificationError(f"EQ-XV-01 FAIL: cohort total mismatch at {cohort}")
-        eq = {m: 1 for m in wo_xv1[cohort]}
-        for m in ap_xv1[cohort]:
-            eq[m] = -1
-        equations.append(eq)
+    dr_by_dept: dict[str, list[tuple[str, tuple[str, ...]]]] = {}
+    for r in bundle.attrition_by_role:
+        dt = (str(r["department"]), str(r["job_role"]))
+        dr_by_dept.setdefault(dt[0], []).append(("vw_attrition_by_role", dt))
 
-    # EQ-XV-02: WO <-> TC on (department) — identical accepted population
-    wo_xv2: dict[str, list[tuple[str, tuple[str, ...]]]] = {}
-    for r in bundle.workforce_overview:
-        dt = (str(r["department"]), str(r["job_level"]), str(r["gender"]), str(r["age_band"]))
-        wo_xv2.setdefault(dt[0], []).append(("vw_workforce_overview", dt))
-    tc_xv2: dict[str, list[tuple[str, tuple[str, ...]]]] = {}
+    dt_by_dept: dict[str, list[tuple[str, tuple[str, ...]]]] = {}
+    for r in bundle.attrition_by_tenure:
+        dt = (str(r["department"]), str(r["tenure_band"]))
+        dt_by_dept.setdefault(dt[0], []).append(("vw_attrition_by_tenure", dt))
+
+    tc_by_dept: dict[str, list[tuple[str, tuple[str, ...]]]] = {}
     for r in bundle.tenure_career_development:
         dt = (str(r["department"]), str(r["job_role"]), str(r["tenure_band"]))
-        tc_xv2.setdefault(dt[0], []).append(("vw_tenure_career_development", dt))
-    if set(wo_xv2) != set(tc_xv2):
-        raise PrivacyVerificationError("EQ-XV-02 FAIL: unmatched departments between WO and TC")
-    for dept in wo_xv2:
-        if sum(wo_hc_map[m] for m in wo_xv2[dept]) != sum(tc_hc_map[m] for m in tc_xv2[dept]):
-            raise PrivacyVerificationError(f"EQ-XV-02 FAIL: department total mismatch at {dept}")
-        eq = {m: 1 for m in wo_xv2[dept]}
-        for m in tc_xv2[dept]:
-            eq[m] = -1
-        equations.append(eq)
+        tc_by_dept.setdefault(dt[0], []).append(("vw_tenure_career_development", dt))
 
-    # Attrition identity: headcount = attrition_yes_count + attrition_no_count
+    cp_by_dept: dict[str, list[tuple[str, tuple[str, ...]]]] = {}
+    for r in bundle.compensation_performance:
+        dt = (str(r["department"]), str(r["job_role"]), str(r["performance_rating"]))
+        cp_by_dept.setdefault(dt[0], []).append(("vw_compensation_performance", dt))
+
+    depts = set(wo_by_dept)
+    for name, m in [("by_role", dr_by_dept), ("by_tenure", dt_by_dept), ("TC", tc_by_dept), ("CP", cp_by_dept)]:
+        if set(m) != depts:
+            raise PrivacyVerificationError(f"Cross-view department mismatch between WO and {name}")
+
+    for dept in depts:
+        for other in (dr_by_dept[dept], dt_by_dept[dept], tc_by_dept[dept], cp_by_dept[dept]):
+            eq = {m: 1 for m in wo_by_dept[dept]}
+            for m in other:
+                eq[m] = -1
+            equations.append(eq)
+        eq_rt = {m: 1 for m in dr_by_dept[dept]}
+        for m in dt_by_dept[dept]:
+            eq_rt[m] = -1
+        equations.append(eq_rt)
+
+    # Attrition identities
     for r in bundle.workforce_overview:
         dt = (str(r["department"]), str(r["job_level"]), str(r["gender"]), str(r["age_band"]))
-        equations.append({
-            ("vw_workforce_overview", dt): 1,
-            ("vw_workforce_overview:attrition_yes", dt): -1,
-            ("vw_workforce_overview:attrition_no", dt): -1,
-        })
-    for r in bundle.attrition_patterns:
-        dt = (str(r["department"]), str(r["job_role"]), str(r["gender"]), str(r["age_band"]), str(r["tenure_band"]))
-        equations.append({
-            ("vw_attrition_patterns", dt): 1,
-            ("vw_attrition_patterns:attrition_yes", dt): -1,
-            ("vw_attrition_patterns:attrition_no", dt): -1,
-        })
+        equations.append({("vw_workforce_overview", dt): 1, ("vw_workforce_overview:attrition_yes", dt): -1, ("vw_workforce_overview:attrition_no", dt): -1})
+    for r in bundle.attrition_by_role:
+        dt = (str(r["department"]), str(r["job_role"]))
+        equations.append({("vw_attrition_by_role", dt): 1, ("vw_attrition_by_role:attrition_yes", dt): -1, ("vw_attrition_by_role:attrition_no", dt): -1})
+    for r in bundle.attrition_by_tenure:
+        dt = (str(r["department"]), str(r["tenure_band"]))
+        equations.append({("vw_attrition_by_tenure", dt): 1, ("vw_attrition_by_tenure:attrition_yes", dt): -1, ("vw_attrition_by_tenure:attrition_no", dt): -1})
 
     return equations

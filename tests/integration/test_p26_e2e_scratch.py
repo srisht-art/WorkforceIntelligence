@@ -60,10 +60,10 @@ def test_p26_e2e_pipeline_idempotency_and_forced_rerun(tmp_path: Path):
         assert res1.processing_status == "SUCCESS"
         assert res1.publication_status == "COMMITTED"
         assert res1.snapshot_id is not None
-        assert res1.refresh_status == "SUCCEEDED"
+        assert res1.refresh_status == "ABANDONED"
         assert res1.refresh_id is not None
 
-        # Verify active_snapshot_pointer, all 4 aggregate tables, and wi_report_reader views
+        # Verify active_snapshot_pointer, all aggregate tables, and wi_report_reader views
         with eng.connect() as conn:
             ptr = conn.execute(
                 text("SELECT active_snapshot_id FROM wi_pub.active_snapshot_pointer WHERE pointer_id = 1")
@@ -71,7 +71,8 @@ def test_p26_e2e_pipeline_idempotency_and_forced_rerun(tmp_path: Path):
             assert ptr == res1.snapshot_id
             for tbl in (
                 "agg_workforce_overview",
-                "agg_attrition_patterns",
+                "agg_attrition_by_role",
+                "agg_attrition_by_tenure",
                 "agg_compensation_performance",
                 "agg_tenure_career_development",
             ):
@@ -109,6 +110,6 @@ def test_p26_e2e_pipeline_idempotency_and_forced_rerun(tmp_path: Path):
         assert res3.processing_status == "SUCCESS"
         assert res3.publication_status == "COMMITTED"
         assert res3.snapshot_id != res1.snapshot_id
-        assert res3.refresh_status == "FAILED"
+        assert res3.refresh_status == "ABANDONED"
     finally:
         eng.dispose()

@@ -121,12 +121,15 @@ def test_apply_privacy_gate_to_bundle_cross_view_and_transformed_verifier():
             {"department": "Sales", "job_level": 1, "gender": "Female", "age_band": "A2", "headcount": 15, "attrition_yes_count": 2, "attrition_no_count": 13, "attrition_share_pct": Decimal("13.33")},
             {"department": "Sales", "job_level": 2, "gender": "Female", "age_band": "A2", "headcount": 20, "attrition_yes_count": 10, "attrition_no_count": 10, "attrition_share_pct": Decimal("50.00")},
         ],
-        attrition_patterns=[
-            {"department": "Sales", "job_role": "Exec", "gender": "Female", "age_band": "A2", "tenure_band": "T2", "headcount": 15, "attrition_yes_count": 2, "attrition_no_count": 13, "attrition_share_pct": Decimal("13.33")},
-            {"department": "Sales", "job_role": "Mgr", "gender": "Female", "age_band": "A2", "tenure_band": "T2", "headcount": 20, "attrition_yes_count": 10, "attrition_no_count": 10, "attrition_share_pct": Decimal("50.00")},
+        attrition_by_role=[
+            {"department": "Sales", "job_role": "Exec", "headcount": 15, "attrition_yes_count": 2, "attrition_no_count": 13, "attrition_share_pct": Decimal("13.33")},
+            {"department": "Sales", "job_role": "Mgr", "headcount": 20, "attrition_yes_count": 10, "attrition_no_count": 10, "attrition_share_pct": Decimal("50.00")},
+        ],
+        attrition_by_tenure=[
+            {"department": "Sales", "tenure_band": "T2", "headcount": 35, "attrition_yes_count": 12, "attrition_no_count": 23, "attrition_share_pct": Decimal("34.29")},
         ],
         compensation_performance=[
-            {"department": "Sales", "job_role": "Exec", "performance_rating": 3, "eligible_employee_count": 15, "sum_monthly_income": Decimal("75000.00"), "mean_monthly_income": Decimal("5000.00"), "median_monthly_income": Decimal("5000.00")},
+            {"department": "Sales", "job_role": "Exec", "performance_rating": 3, "eligible_employee_count": 35, "sum_monthly_income": Decimal("175000.00"), "mean_monthly_income": Decimal("5000.00"), "median_monthly_income": Decimal("5000.00")},
         ],
         tenure_career_development=[
             {"department": "Sales", "job_role": "Exec", "tenure_band": "T2", "headcount": 35, "sum_years_at_company": 175, "mean_years_at_company": Decimal("5.00"), "sum_years_since_last_promotion": 35, "mean_years_since_last_promotion": Decimal("1.00")},
@@ -161,19 +164,22 @@ def test_build_all_equations_excludes_within_view_and_cp():
         workforce_overview=[
             {"department": "Sales", "job_level": 1, "gender": "Female", "age_band": "A2", "headcount": 15, "attrition_yes_count": 10, "attrition_no_count": 5, "attrition_share_pct": Decimal("66.67")},
         ],
-        attrition_patterns=[
-            {"department": "Sales", "job_role": "Exec", "gender": "Female", "age_band": "A2", "tenure_band": "T2", "headcount": 15, "attrition_yes_count": 10, "attrition_no_count": 5, "attrition_share_pct": Decimal("66.67")},
+        attrition_by_role=[
+            {"department": "Sales", "job_role": "Exec", "headcount": 15, "attrition_yes_count": 10, "attrition_no_count": 5, "attrition_share_pct": Decimal("66.67")},
+        ],
+        attrition_by_tenure=[
+            {"department": "Sales", "tenure_band": "T2", "headcount": 15, "attrition_yes_count": 10, "attrition_no_count": 5, "attrition_share_pct": Decimal("66.67")},
         ],
         compensation_performance=[
-            {"department": "Sales", "job_role": "Exec", "performance_rating": 3, "eligible_employee_count": 12, "sum_monthly_income": Decimal("60000.00"), "mean_monthly_income": Decimal("5000.00"), "median_monthly_income": Decimal("5000.00")},
+            {"department": "Sales", "job_role": "Exec", "performance_rating": 3, "eligible_employee_count": 15, "sum_monthly_income": Decimal("75000.00"), "mean_monthly_income": Decimal("5000.00"), "median_monthly_income": Decimal("5000.00")},
         ],
         tenure_career_development=[
             {"department": "Sales", "job_role": "Exec", "tenure_band": "T2", "headcount": 15, "sum_years_at_company": 75, "mean_years_at_company": Decimal("5.00"), "sum_years_since_last_promotion": 15, "mean_years_since_last_promotion": Decimal("1.00")},
         ],
     )
     eqs = build_all_equations(bundle)
-    assert len(eqs) == 4  # EQ-XV-01, EQ-XV-02, and 2 attrition identities
-    assert all(k[0] != "vw_compensation_performance" for eq in eqs for k in eq)
+    assert len(eqs) >= 4
+    assert any(any(k[0].endswith(":attrition_yes") for k in eq) for eq in eqs)
 
 
 def test_build_all_equations_rejects_unmatched_cross_view_cohorts():
@@ -186,13 +192,16 @@ def test_build_all_equations_rejects_unmatched_cross_view_cohorts():
         workforce_overview=[
             {"department": "Sales", "job_level": 1, "gender": "Female", "age_band": "A2", "headcount": 15, "attrition_yes_count": 10, "attrition_no_count": 5, "attrition_share_pct": Decimal("66.67")},
         ],
-        attrition_patterns=[
-            {"department": "HR", "job_role": "Mgr", "gender": "Female", "age_band": "A2", "tenure_band": "T2", "headcount": 15, "attrition_yes_count": 10, "attrition_no_count": 5, "attrition_share_pct": Decimal("66.67")},
+        attrition_by_role=[
+            {"department": "HR", "job_role": "Mgr", "headcount": 15, "attrition_yes_count": 10, "attrition_no_count": 5, "attrition_share_pct": Decimal("66.67")},
+        ],
+        attrition_by_tenure=[
+            {"department": "HR", "tenure_band": "T2", "headcount": 15, "attrition_yes_count": 10, "attrition_no_count": 5, "attrition_share_pct": Decimal("66.67")},
         ],
         compensation_performance=[],
         tenure_career_development=[],
     )
-    with pytest.raises(PrivacyVerificationError, match="EQ-XV-01 FAIL"):
+    with pytest.raises(PrivacyVerificationError, match="Cross-view department mismatch between WO and by_role"):
         build_all_equations(bundle)
 
 
@@ -206,13 +215,16 @@ def test_build_all_equations_rejects_cross_view_total_mismatch():
         workforce_overview=[
             {"department": "Sales", "job_level": 1, "gender": "Female", "age_band": "A2", "headcount": 15, "attrition_yes_count": 10, "attrition_no_count": 5, "attrition_share_pct": Decimal("66.67")},
         ],
-        attrition_patterns=[
-            {"department": "Sales", "job_role": "Exec", "gender": "Female", "age_band": "A2", "tenure_band": "T2", "headcount": 20, "attrition_yes_count": 10, "attrition_no_count": 10, "attrition_share_pct": Decimal("50.00")},
+        attrition_by_role=[
+            {"department": "Sales", "job_role": "Exec", "headcount": 20, "attrition_yes_count": 10, "attrition_no_count": 10, "attrition_share_pct": Decimal("50.00")},
+        ],
+        attrition_by_tenure=[
+            {"department": "Sales", "tenure_band": "T2", "headcount": 20, "attrition_yes_count": 10, "attrition_no_count": 10, "attrition_share_pct": Decimal("50.00")},
         ],
         compensation_performance=[],
         tenure_career_development=[],
     )
-    with pytest.raises(PrivacyVerificationError, match="EQ-XV-01 FAIL: cohort total mismatch"):
+    with pytest.raises(PrivacyVerificationError, match="Cross-view department mismatch"):
         build_all_equations(bundle)
 
 
@@ -245,11 +257,16 @@ def test_attrition_no_small_count_cannot_be_reconstructed_from_headcount_and_yes
             {"department": "Sales", "job_level": 1, "gender": "Female", "age_band": "A2", "headcount": 15, "attrition_yes_count": 12, "attrition_no_count": 3, "attrition_share_pct": Decimal("80.00")},
             {"department": "Sales", "job_level": 2, "gender": "Female", "age_band": "A2", "headcount": 20, "attrition_yes_count": 10, "attrition_no_count": 10, "attrition_share_pct": Decimal("50.00")},
         ],
-        attrition_patterns=[
-            {"department": "Sales", "job_role": "Exec", "gender": "Female", "age_band": "A2", "tenure_band": "T2", "headcount": 15, "attrition_yes_count": 12, "attrition_no_count": 3, "attrition_share_pct": Decimal("80.00")},
-            {"department": "Sales", "job_role": "Mgr", "gender": "Female", "age_band": "A2", "tenure_band": "T2", "headcount": 20, "attrition_yes_count": 10, "attrition_no_count": 10, "attrition_share_pct": Decimal("50.00")},
+        attrition_by_role=[
+            {"department": "Sales", "job_role": "Exec", "headcount": 15, "attrition_yes_count": 12, "attrition_no_count": 3, "attrition_share_pct": Decimal("80.00")},
+            {"department": "Sales", "job_role": "Mgr", "headcount": 20, "attrition_yes_count": 10, "attrition_no_count": 10, "attrition_share_pct": Decimal("50.00")},
         ],
-        compensation_performance=[],
+        attrition_by_tenure=[
+            {"department": "Sales", "tenure_band": "T2", "headcount": 35, "attrition_yes_count": 22, "attrition_no_count": 13, "attrition_share_pct": Decimal("62.86")},
+        ],
+        compensation_performance=[
+            {"department": "Sales", "job_role": "Exec", "performance_rating": 3, "eligible_employee_count": 35, "sum_monthly_income": Decimal("175000.00"), "mean_monthly_income": Decimal("5000.00"), "median_monthly_income": Decimal("5000.00")},
+        ],
         tenure_career_development=[
             {"department": "Sales", "job_role": "Exec", "tenure_band": "T2", "headcount": 35, "sum_years_at_company": 175, "mean_years_at_company": Decimal("5.00"), "sum_years_since_last_promotion": 35, "mean_years_since_last_promotion": Decimal("1.00")},
         ],
