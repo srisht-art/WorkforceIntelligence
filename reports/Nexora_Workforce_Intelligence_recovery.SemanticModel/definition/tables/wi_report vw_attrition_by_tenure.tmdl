@@ -68,9 +68,9 @@ table 'wi_report vw_attrition_by_tenure'
 		source =
 				let
 				  Source = PostgreSQL.Database("127.0.0.1:5432", "workforce_intelligence_scratch"),
-				  #"Navigation 1" = Source{[Schema = "wi_report", Item = "vw_attrition_by_tenure"]}[Data],
-				  #"Filtered Rows" = Table.SelectRows(#"Navigation 1", each [snapshot_id] = 9)
+				  #"Navigation 1" = Source{[Schema = "wi_report", Item = "vw_attrition_by_tenure"]}[Data]
 				in
-				  #"Filtered Rows"
+				  #"Navigation 1"
 
 	annotation PBI_ResultType = Table
+

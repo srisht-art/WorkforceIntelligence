@@ -1,13 +1,6 @@
 table vw_compensation_performance
 	lineageTag: 40a7b573-478d-4af4-b5fd-769fc3972d11
 
-	measure 'Average Monthly Income' =
-			
-			AVERAGE(vw_compensation_performance[mean_monthly_income])
-		lineageTag: 2878bd1c-84ee-478c-95c6-ab2fb8c5a0e5
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
-
 	column snapshot_id
 		dataType: int64
 		formatString: 0

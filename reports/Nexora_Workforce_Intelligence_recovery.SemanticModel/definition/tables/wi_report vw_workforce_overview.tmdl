@@ -7,7 +7,7 @@ table 'wi_report vw_workforce_overview'
 			    SUM ( 'wi_report vw_workforce_overview'[headcount] )
 			RETURN
 			    IF ( ISBLANK ( _hc ), BLANK (), _hc )
-		formatString: 0.00
+		formatString: #,0
 		lineageTag: 771b1f21-cff3-4065-a8fc-d76e31478374
 
 	measure 'Visible Attrition Yes Subtotal' =
@@ -16,7 +16,7 @@ table 'wi_report vw_workforce_overview'
 			    SUM ( 'wi_report vw_workforce_overview'[attrition_yes_count] )
 			RETURN
 			    IF ( ISBLANK ( _y ), BLANK (), _y )
-		formatString: 0.00
+		formatString: #,0
 		lineageTag: dd414df7-ce42-4fee-9a83-6c16b46dae7e
 
 	measure 'Visible Attrition No Subtotal' = ```
@@ -27,7 +27,7 @@ table 'wi_report vw_workforce_overview'
 			    IF ( ISBLANK ( _n ), BLANK (), _n )
 			    
 			```
-		formatString: 0.00
+		formatString: #,0
 		lineageTag: 987aa636-0c23-4141-aa36-b7278cfb8a67
 
 	measure 'Visible Attrition Rate (%)' = ```
@@ -43,7 +43,7 @@ table 'wi_report vw_workforce_overview'
 			    )
 			    
 			```
-		formatString: 0.00
+		formatString: 0.0%;-0.0%;0.0%
 		lineageTag: dd8f9533-d8a0-4c9e-a5cc-2fd5bfee1505
 
 	column snapshot_id
