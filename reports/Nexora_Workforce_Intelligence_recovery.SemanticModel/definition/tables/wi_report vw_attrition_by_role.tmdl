@@ -1,6 +1,27 @@
 table 'wi_report vw_attrition_by_role'
 	lineageTag: 8609ee00-0fa9-42a7-a272-5d5888a6e774
 
+	measure 'Role Attrition Rate' = ```
+			VAR r = FILTER ( 'wi_report vw_attrition_by_role', NOT ISBLANK ( 'wi_report vw_attrition_by_role'[attrition_yes_count] ) && NOT ISBLANK ( 'wi_report vw_attrition_by_role'[attrition_no_count] ) )
+			RETURN DIVIDE ( SUMX ( r, 'wi_report vw_attrition_by_role'[attrition_yes_count] ), SUMX ( r, 'wi_report vw_attrition_by_role'[attrition_yes_count] + 'wi_report vw_attrition_by_role'[attrition_no_count] ) )
+			```
+		formatString: 0.0%
+		lineageTag: 362b2edd-cb87-412d-be25-1ef6c807d6c0
+
+	measure 'Role Headcount' = ```
+			VAR r = FILTER ( 'wi_report vw_attrition_by_role', NOT ISBLANK ( 'wi_report vw_attrition_by_role'[attrition_yes_count] ) && NOT ISBLANK ( 'wi_report vw_attrition_by_role'[attrition_no_count] ) )
+			RETURN SUMX ( r, 'wi_report vw_attrition_by_role'[headcount] )
+			```
+		formatString: #,0
+		lineageTag: 2e08ef41-86f8-4773-8b0e-f17edb9ccb84
+
+	measure 'Role Leavers' = ```
+			VAR r = FILTER ( 'wi_report vw_attrition_by_role', NOT ISBLANK ( 'wi_report vw_attrition_by_role'[attrition_yes_count] ) && NOT ISBLANK ( 'wi_report vw_attrition_by_role'[attrition_no_count] ) )
+			RETURN SUMX ( r, 'wi_report vw_attrition_by_role'[attrition_yes_count] )
+			```
+		formatString: #,0
+		lineageTag: 804e5d25-0a03-4f11-b1cd-4423cf0356dd
+
 	column snapshot_id
 		dataType: int64
 		formatString: 0

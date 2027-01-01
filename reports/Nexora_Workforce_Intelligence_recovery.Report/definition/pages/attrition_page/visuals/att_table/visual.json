@@ -1,0 +1,115 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "att_table",
+  "position": {
+    "x": 40,
+    "y": 740,
+    "z": 0,
+    "width": 1840,
+    "height": 300,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "wi_report vw_attrition_by_role"
+                    }
+                  },
+                  "Property": "department"
+                }
+              },
+              "queryRef": "wi_report vw_attrition_by_role.department",
+              "nativeQueryRef": "department"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "wi_report vw_attrition_by_role"
+                    }
+                  },
+                  "Property": "job_role"
+                }
+              },
+              "queryRef": "wi_report vw_attrition_by_role.job_role",
+              "nativeQueryRef": "job_role"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "wi_report vw_attrition_by_role"
+                    }
+                  },
+                  "Property": "Role Headcount"
+                }
+              },
+              "queryRef": "wi_report vw_attrition_by_role.Role Headcount",
+              "nativeQueryRef": "Role Headcount"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "wi_report vw_attrition_by_role"
+                    }
+                  },
+                  "Property": "Role Leavers"
+                }
+              },
+              "queryRef": "wi_report vw_attrition_by_role.Role Leavers",
+              "nativeQueryRef": "Role Leavers"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "wi_report vw_attrition_by_role"
+                    }
+                  },
+                  "Property": "Role Attrition Rate"
+                }
+              },
+              "queryRef": "wi_report vw_attrition_by_role.Role Attrition Rate",
+              "nativeQueryRef": "Role Attrition Rate"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Visible Groups by Department and Job Role'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
