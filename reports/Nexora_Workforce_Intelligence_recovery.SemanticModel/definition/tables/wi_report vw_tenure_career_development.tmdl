@@ -1,0 +1,76 @@
+table 'wi_report vw_tenure_career_development'
+	lineageTag: 1f74a924-d960-4805-985a-70ee796af84f
+
+	column snapshot_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 2263c870-3e92-4e65-a7de-3e9276ed3212
+		summarizeBy: sum
+		sourceColumn: snapshot_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column department
+		dataType: string
+		lineageTag: 54d060f3-5b3c-4874-8591-57fc59824ced
+		summarizeBy: none
+		sourceColumn: department
+
+		annotation SummarizationSetBy = Automatic
+
+	column job_role
+		dataType: string
+		lineageTag: add0258e-ea97-433b-9628-051de0df5941
+		summarizeBy: none
+		sourceColumn: job_role
+
+		annotation SummarizationSetBy = Automatic
+
+	column tenure_band
+		dataType: string
+		lineageTag: 207b8bb7-566a-4807-8a0b-95c280b4aa86
+		summarizeBy: none
+		sourceColumn: tenure_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column headcount
+		dataType: int64
+		formatString: 0
+		lineageTag: c4293dcb-6663-462e-b77f-c58d960597a5
+		summarizeBy: sum
+		sourceColumn: headcount
+
+		annotation SummarizationSetBy = Automatic
+
+	column mean_years_at_company
+		dataType: double
+		lineageTag: df97e0d4-1ca9-471c-be3b-146111e27501
+		summarizeBy: sum
+		sourceColumn: mean_years_at_company
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column mean_years_since_last_promotion
+		dataType: double
+		lineageTag: 43061f58-92b3-4f02-acc6-88cb7fe5bb3f
+		summarizeBy: sum
+		sourceColumn: mean_years_since_last_promotion
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'wi_report vw_tenure_career_development' = m
+		mode: import
+		source =
+				let
+				  Source = PostgreSQL.Database("127.0.0.1:5432", "workforce_intelligence_scratch"),
+				  #"Navigation 1" = Source{[Schema = "wi_report", Item = "vw_tenure_career_development"]}[Data]
+				in
+				  #"Navigation 1"
+
+	annotation PBI_ResultType = Table
+

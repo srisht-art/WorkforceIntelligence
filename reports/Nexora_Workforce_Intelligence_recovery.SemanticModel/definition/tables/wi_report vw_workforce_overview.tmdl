@@ -1,0 +1,138 @@
+table 'wi_report vw_workforce_overview'
+	lineageTag: e68ac4a2-38bf-4fc8-9f56-df7215b4e4ba
+
+	measure 'Visible Headcount Subtotal' =
+			
+			VAR _hc =
+			    SUM ( 'wi_report vw_workforce_overview'[headcount] )
+			RETURN
+			    IF ( ISBLANK ( _hc ), BLANK (), _hc )
+		formatString: 0.00
+		lineageTag: 771b1f21-cff3-4065-a8fc-d76e31478374
+
+	measure 'Visible Attrition Yes Subtotal' =
+			
+			VAR _y =
+			    SUM ( 'wi_report vw_workforce_overview'[attrition_yes_count] )
+			RETURN
+			    IF ( ISBLANK ( _y ), BLANK (), _y )
+		formatString: 0.00
+		lineageTag: dd414df7-ce42-4fee-9a83-6c16b46dae7e
+
+	measure 'Visible Attrition No Subtotal' = ```
+			
+			VAR _n =
+			    SUM ( 'wi_report vw_workforce_overview'[attrition_no_count] )
+			RETURN
+			    IF ( ISBLANK ( _n ), BLANK (), _n )
+			    
+			```
+		formatString: 0.00
+		lineageTag: 987aa636-0c23-4141-aa36-b7278cfb8a67
+
+	measure 'Visible Attrition Rate (%)' = ```
+			
+			VAR _y = [Visible Attrition Yes Subtotal]
+			VAR _n = [Visible Attrition No Subtotal]
+			VAR _den = _y + _n
+			RETURN
+			    IF (
+			        ISBLANK ( _y ) || ISBLANK ( _n ) || _den = 0,
+			        BLANK (),
+			        DIVIDE ( _y, _den )
+			    )
+			    
+			```
+		formatString: 0.00
+		lineageTag: dd8f9533-d8a0-4c9e-a5cc-2fd5bfee1505
+
+	column snapshot_id
+		dataType: int64
+		formatString: 0
+		lineageTag: c4fc0f0f-624b-42de-a9d3-b2d2f7f41ef4
+		summarizeBy: sum
+		sourceColumn: snapshot_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column department
+		dataType: string
+		lineageTag: 4a7b4db2-3ad5-4b4a-b758-475439e4df3f
+		summarizeBy: none
+		sourceColumn: department
+
+		annotation SummarizationSetBy = Automatic
+
+	column job_level
+		dataType: int64
+		formatString: 0
+		lineageTag: 011e488c-e4d5-4d4f-9490-51cabbcfcb99
+		summarizeBy: sum
+		sourceColumn: job_level
+
+		annotation SummarizationSetBy = Automatic
+
+	column gender
+		dataType: string
+		lineageTag: 49c663af-ed7a-4a11-b8ad-15233008daea
+		summarizeBy: none
+		sourceColumn: gender
+
+		annotation SummarizationSetBy = Automatic
+
+	column age_band
+		dataType: string
+		lineageTag: 501f60c9-6720-4ef9-b7de-02e2153e61e8
+		summarizeBy: none
+		sourceColumn: age_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column headcount
+		dataType: int64
+		formatString: 0
+		lineageTag: f1b446b2-89b5-4164-9e80-61a89dc695bd
+		summarizeBy: sum
+		sourceColumn: headcount
+
+		annotation SummarizationSetBy = Automatic
+
+	column attrition_yes_count
+		dataType: int64
+		formatString: 0
+		lineageTag: f7f7f3a2-4b52-4d93-aa37-e9a8ad4a19ff
+		summarizeBy: sum
+		sourceColumn: attrition_yes_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column attrition_no_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 81c19995-bff0-49f3-a69d-d58293bbe63d
+		summarizeBy: sum
+		sourceColumn: attrition_no_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column attrition_share_pct
+		dataType: double
+		lineageTag: ad57cc5c-e448-496a-a08f-569dae281c80
+		summarizeBy: sum
+		sourceColumn: attrition_share_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'wi_report vw_workforce_overview' = m
+		mode: import
+		source =
+				let
+				  Source = PostgreSQL.Database("127.0.0.1:5432", "workforce_intelligence_scratch"),
+				  #"Navigation 1" = Source{[Schema = "wi_report", Item = "vw_workforce_overview"]}[Data]
+				in
+				  #"Navigation 1"
+
+	annotation PBI_ResultType = Table
+

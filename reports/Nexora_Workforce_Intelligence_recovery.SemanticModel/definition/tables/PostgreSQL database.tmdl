@@ -1,0 +1,100 @@
+table 'PostgreSQL database'
+	lineageTag: eb02833b-3f27-45f4-9b81-7cf0592680ff
+
+	column snapshot_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 2937d81b-bc82-437f-a90f-bb0b498458ec
+		summarizeBy: sum
+		sourceColumn: snapshot_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column department
+		dataType: string
+		lineageTag: 7ec611cd-eaa1-474f-886b-b6c3ae1ba8cb
+		summarizeBy: none
+		sourceColumn: department
+
+		annotation SummarizationSetBy = Automatic
+
+	column job_role
+		dataType: string
+		lineageTag: 52374a0f-3344-475d-87a7-d0d78146d687
+		summarizeBy: none
+		sourceColumn: job_role
+
+		annotation SummarizationSetBy = Automatic
+
+	column gender
+		dataType: string
+		lineageTag: 9c688c15-4261-4d34-bf95-18cd9bafbcd1
+		summarizeBy: none
+		sourceColumn: gender
+
+		annotation SummarizationSetBy = Automatic
+
+	column age_band
+		dataType: string
+		lineageTag: 2605ee77-5b33-451c-802c-838122d7fa73
+		summarizeBy: none
+		sourceColumn: age_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column tenure_band
+		dataType: string
+		lineageTag: 8d2d94fc-98f9-4880-9c01-4feb3c1f02d1
+		summarizeBy: none
+		sourceColumn: tenure_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column headcount
+		dataType: int64
+		formatString: 0
+		lineageTag: 18bced8d-b7ee-4cd0-9e85-18c89b25da9a
+		summarizeBy: sum
+		sourceColumn: headcount
+
+		annotation SummarizationSetBy = Automatic
+
+	column attrition_yes_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 5b66ff98-29af-4404-b6a6-0b0843e4a83d
+		summarizeBy: sum
+		sourceColumn: attrition_yes_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column attrition_no_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 74648b82-cb17-4869-b1d4-84468f05b076
+		summarizeBy: sum
+		sourceColumn: attrition_no_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column attrition_share_pct
+		dataType: double
+		lineageTag: 42f3eb2b-c079-49dd-bbe8-9c845a55c257
+		summarizeBy: sum
+		sourceColumn: attrition_share_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'PostgreSQL database' = m
+		mode: import
+		source =
+				let
+				  Source = PostgreSQL.Database("127.0.0.1:5432", "workforce_intelligence_scratch"),
+				  Navigation = Source{[Schema = "wi_report", Item = "vw_attrition_patterns"]}[Data]
+				in
+				  Navigation
+
+	annotation PBI_ResultType = Table
+
