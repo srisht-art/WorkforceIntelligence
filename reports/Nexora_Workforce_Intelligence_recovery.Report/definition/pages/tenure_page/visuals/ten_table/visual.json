@@ -1,0 +1,129 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "ten_table",
+  "position": {
+    "x": 40,
+    "y": 510,
+    "z": 0,
+    "width": 1840,
+    "height": 530,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "wi_report vw_tenure_career_development"
+                    }
+                  },
+                  "Property": "department"
+                }
+              },
+              "queryRef": "wi_report vw_tenure_career_development.department",
+              "nativeQueryRef": "department"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "wi_report vw_tenure_career_development"
+                    }
+                  },
+                  "Property": "job_role"
+                }
+              },
+              "queryRef": "wi_report vw_tenure_career_development.job_role",
+              "nativeQueryRef": "job_role"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "wi_report vw_tenure_career_development"
+                    }
+                  },
+                  "Property": "tenure_band"
+                }
+              },
+              "queryRef": "wi_report vw_tenure_career_development.tenure_band",
+              "nativeQueryRef": "tenure_band"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "wi_report vw_tenure_career_development"
+                    }
+                  },
+                  "Property": "Group Headcount"
+                }
+              },
+              "queryRef": "wi_report vw_tenure_career_development.Group Headcount",
+              "nativeQueryRef": "Group Headcount"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "wi_report vw_tenure_career_development"
+                    }
+                  },
+                  "Property": "Group Years at Company"
+                }
+              },
+              "queryRef": "wi_report vw_tenure_career_development.Group Years at Company",
+              "nativeQueryRef": "Group Years at Company"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "wi_report vw_tenure_career_development"
+                    }
+                  },
+                  "Property": "Group Years Since Promotion"
+                }
+              },
+              "queryRef": "wi_report vw_tenure_career_development.Group Years Since Promotion",
+              "nativeQueryRef": "Group Years Since Promotion"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Tenure by Department, Job Role and Tenure Band'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

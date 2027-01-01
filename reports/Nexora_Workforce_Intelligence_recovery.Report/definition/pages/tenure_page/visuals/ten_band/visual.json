@@ -1,0 +1,94 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "ten_band",
+  "position": {
+    "x": 740,
+    "y": 40,
+    "z": 0,
+    "width": 660,
+    "height": 440,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "wi_report vw_tenure_career_development"
+                    }
+                  },
+                  "Property": "tenure_band"
+                }
+              },
+              "queryRef": "wi_report vw_tenure_career_development.tenure_band",
+              "nativeQueryRef": "tenure_band"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "wi_report vw_tenure_career_development"
+                    }
+                  },
+                  "Property": "Avg Years Since Promotion"
+                }
+              },
+              "queryRef": "wi_report vw_tenure_career_development.Avg Years Since Promotion",
+              "nativeQueryRef": "Avg Years Since Promotion"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "wi_report vw_tenure_career_development"
+                  }
+                },
+                "Property": "tenure_band"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Years Since Promotion by Tenure Band'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
