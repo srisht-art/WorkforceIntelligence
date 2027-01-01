@@ -271,7 +271,8 @@ def find_small_hidden_sums(equations: list, suppressed: set, cell_map: dict, thr
             if any(k in suppressed for k in other):
                 continue
             hidden = sum(cell_map.get(k, 0) for k in side if k in suppressed)
-            if 0 < hidden < threshold:
+            zero_leavers = any(":attrition_" in k[0] and k in suppressed for k in side)
+            if hidden < threshold and (hidden > 0 or zero_leavers):
                 found.append((side, other))
     return found
 
@@ -283,7 +284,7 @@ def _restore_unneeded(equations: list, suppressed: set, cell_map: dict, threshol
         base, _, part = view.partition(":")
         units.setdefault((base, dt, bool(part)), []).append((view, dt))
     for keys in sorted(units.values(), key=lambda u: (-max(cell_map.get(k, 0) for k in u), sorted(u))):
-        if any(0 < cell_map.get(k, 0) < threshold for k in keys):
+        if any(0 < cell_map.get(k, 0) < threshold for k in keys) or _zero_attrition_keys(cell_map) & set(keys):
             continue
         trial = suppressed - set(keys)
         closed = set(trial)
@@ -297,6 +298,11 @@ def _restore_unneeded(equations: list, suppressed: set, cell_map: dict, threshol
     return suppressed
 
 
+def _zero_attrition_keys(cell_map: dict) -> set:
+    """A group with no leavers, or no stayers, reveals what every member did."""
+    return {k for k, cnt in cell_map.items() if cnt == 0 and ":attrition_" in k[0]}
+
+
 def apply_global_complementary_suppression(
     cells: list[Cell],
     equations: list[dict[tuple[str, tuple[str, ...]], int]],
@@ -308,7 +314,7 @@ def apply_global_complementary_suppression(
     cell_map = {(c.view_name, c.dimension_tuple): c.count for c in cells}
     suppressed: set[tuple[str, tuple[str, ...]]] = {
         key for key, cnt in cell_map.items() if 0 < cnt < threshold
-    }
+    } | _zero_attrition_keys(cell_map)
 
     while True:
         _close_attrition(suppressed, cell_map)

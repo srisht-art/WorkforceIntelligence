@@ -54,3 +54,16 @@ def test_subtotals_never_expose_small_groups(seed):
                 gap = p["headcount"] - shown[tuple(p[k] for k in keys)]
                 assert not 0 < gap < 10, (keys, [p[k] for k in keys], gap)
     assert any(r["headcount"] is not None for r in b.attrition_by_role)
+
+
+def test_groups_with_no_leavers_hide_both_counts():
+    records = _records(0)
+    for r in records:
+        if r["JobRole"] == "Manager":
+            r["Attrition"] = "No"
+    b = apply_privacy_gate_to_bundle(build_aggregates(records))
+    for rows in (b.workforce_overview, b.attrition_by_role, b.attrition_by_tenure):
+        for r in rows:
+            assert r["attrition_yes_count"] != 0
+            assert r["attrition_no_count"] != 0
+    assert any(r["attrition_yes_count"] is not None for r in b.attrition_by_role)
