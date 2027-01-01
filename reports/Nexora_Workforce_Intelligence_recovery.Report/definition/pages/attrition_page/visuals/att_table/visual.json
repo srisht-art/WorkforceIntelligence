@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "att_table",
   "position": {
     "x": 40,
     "y": 740,
     "z": 0,
-    "width": 1840,
     "height": 300,
+    "width": 1840,
     "tabOrder": 3
   },
   "visual": {
@@ -111,5 +111,79 @@
         }
       ]
     }
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "bf56d64078c78ce751b0",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "wi_report vw_attrition_by_role"
+              }
+            },
+            "Property": "department"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "8c35363c27a380522386",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "wi_report vw_attrition_by_role"
+              }
+            },
+            "Property": "job_role"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "530d446ce02804ec6528",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "wi_report vw_attrition_by_role"
+              }
+            },
+            "Property": "Role Headcount"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "44935ad590c10ab21302",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "wi_report vw_attrition_by_role"
+              }
+            },
+            "Property": "Role Leavers"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "9675b9c633288583c4e0",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "wi_report vw_attrition_by_role"
+              }
+            },
+            "Property": "Role Attrition Rate"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
   }
 }
