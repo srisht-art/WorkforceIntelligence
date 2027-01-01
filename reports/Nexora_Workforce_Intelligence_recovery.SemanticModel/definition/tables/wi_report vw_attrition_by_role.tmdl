@@ -1,0 +1,94 @@
+table 'wi_report vw_attrition_by_role'
+	lineageTag: 8609ee00-0fa9-42a7-a272-5d5888a6e774
+
+	measure 'Role Attrition Rate' =
+			VAR r = FILTER ( 'wi_report vw_attrition_by_role', NOT ISBLANK ( 'wi_report vw_attrition_by_role'[attrition_yes_count] ) && NOT ISBLANK ( 'wi_report vw_attrition_by_role'[attrition_no_count] ) )
+			RETURN DIVIDE ( SUMX ( r, 'wi_report vw_attrition_by_role'[attrition_yes_count] ), SUMX ( r, 'wi_report vw_attrition_by_role'[attrition_yes_count] + 'wi_report vw_attrition_by_role'[attrition_no_count] ) )
+		formatString: 0.0%
+		lineageTag: 362b2edd-cb87-412d-be25-1ef6c807d6c0
+
+	measure 'Role Headcount' =
+			VAR r = FILTER ( 'wi_report vw_attrition_by_role', NOT ISBLANK ( 'wi_report vw_attrition_by_role'[attrition_yes_count] ) && NOT ISBLANK ( 'wi_report vw_attrition_by_role'[attrition_no_count] ) )
+			RETURN SUMX ( r, 'wi_report vw_attrition_by_role'[headcount] )
+		formatString: #,0
+		lineageTag: 2e08ef41-86f8-4773-8b0e-f17edb9ccb84
+
+	measure 'Role Leavers' =
+			VAR r = FILTER ( 'wi_report vw_attrition_by_role', NOT ISBLANK ( 'wi_report vw_attrition_by_role'[attrition_yes_count] ) && NOT ISBLANK ( 'wi_report vw_attrition_by_role'[attrition_no_count] ) )
+			RETURN SUMX ( r, 'wi_report vw_attrition_by_role'[attrition_yes_count] )
+		formatString: #,0
+		lineageTag: 804e5d25-0a03-4f11-b1cd-4423cf0356dd
+
+	column snapshot_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 2a25f155-8e91-4f5f-98f8-936ae07336e6
+		summarizeBy: sum
+		sourceColumn: snapshot_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column department
+		dataType: string
+		lineageTag: 72a0b1e4-e90e-4c1a-a364-88c0a1bf5304
+		summarizeBy: none
+		sourceColumn: department
+
+		annotation SummarizationSetBy = Automatic
+
+	column job_role
+		dataType: string
+		lineageTag: 9de65e88-d822-4b1a-97f5-b831e9039e9f
+		summarizeBy: none
+		sourceColumn: job_role
+
+		annotation SummarizationSetBy = Automatic
+
+	column headcount
+		dataType: int64
+		formatString: 0
+		lineageTag: d25e5c08-bdb8-47a7-8a6a-974191aead3d
+		summarizeBy: sum
+		sourceColumn: headcount
+
+		annotation SummarizationSetBy = Automatic
+
+	column attrition_yes_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 99bac2df-077a-483d-bf5d-4f33796ac20b
+		summarizeBy: sum
+		sourceColumn: attrition_yes_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column attrition_no_count
+		dataType: int64
+		formatString: 0
+		lineageTag: ee78ac3d-8448-4af8-ad2a-f782673346d4
+		summarizeBy: sum
+		sourceColumn: attrition_no_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column attrition_share_pct
+		dataType: double
+		lineageTag: 09e1d030-4286-47f9-90de-fa8b594c2985
+		summarizeBy: sum
+		sourceColumn: attrition_share_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'wi_report vw_attrition_by_role' = m
+		mode: import
+		source =
+				let
+				  Source = PostgreSQL.Database("127.0.0.1:5432", "workforce_intelligence_scratch"),
+				  #"Navigation 1" = Source{[Schema = "wi_report", Item = "vw_attrition_by_role"]}[Data]
+				in
+				  #"Navigation 1"
+
+	annotation PBI_ResultType = Table
+

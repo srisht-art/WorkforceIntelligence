@@ -1,0 +1,127 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "att_tenure",
+  "position": {
+    "x": 990,
+    "y": 230,
+    "z": 0,
+    "height": 480,
+    "width": 890,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "wi_report vw_attrition_by_tenure"
+                    }
+                  },
+                  "Property": "tenure_band"
+                }
+              },
+              "queryRef": "wi_report vw_attrition_by_tenure.tenure_band",
+              "nativeQueryRef": "tenure_band",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "wi_report vw_attrition_by_tenure"
+                    }
+                  },
+                  "Property": "Tenure Attrition Rate"
+                }
+              },
+              "queryRef": "wi_report vw_attrition_by_tenure.Tenure Attrition Rate",
+              "nativeQueryRef": "Tenure Attrition Rate"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "wi_report vw_attrition_by_tenure"
+                  }
+                },
+                "Property": "tenure_band"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Attrition Rate by Tenure Band'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "538a1458ceee5b40610c",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "wi_report vw_attrition_by_tenure"
+              }
+            },
+            "Property": "tenure_band"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "e539a8c107c79e2333c1",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "wi_report vw_attrition_by_tenure"
+              }
+            },
+            "Property": "Tenure Attrition Rate"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

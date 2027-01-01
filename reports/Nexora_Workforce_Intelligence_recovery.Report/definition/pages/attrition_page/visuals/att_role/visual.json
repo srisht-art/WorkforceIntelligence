@@ -1,0 +1,95 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "att_role",
+  "position": {
+    "x": 40,
+    "y": 230,
+    "z": 0,
+    "height": 480,
+    "width": 920,
+    "tabOrder": 1
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "wi_report vw_attrition_by_role"
+                    }
+                  },
+                  "Property": "job_role"
+                }
+              },
+              "queryRef": "wi_report vw_attrition_by_role.job_role",
+              "nativeQueryRef": "job_role",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "wi_report vw_attrition_by_role"
+                    }
+                  },
+                  "Property": "Role Attrition Rate"
+                }
+              },
+              "queryRef": "wi_report vw_attrition_by_role.Role Attrition Rate",
+              "nativeQueryRef": "Role Attrition Rate"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "wi_report vw_attrition_by_role"
+                  }
+                },
+                "Property": "Role Attrition Rate"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Attrition Rate by Job Role'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

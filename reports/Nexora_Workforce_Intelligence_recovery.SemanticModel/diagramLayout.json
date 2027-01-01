@@ -1,0 +1,86 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 213.42281111134778,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 568,
+            "y": 27
+          },
+          "nodeIndex": "wi_report vw_tenure_career_development",
+          "nodeLineageTag": "1f74a924-d960-4805-985a-70ee796af84f",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 852,
+            "y": 3
+          },
+          "nodeIndex": "wi_report vw_workforce_overview",
+          "nodeLineageTag": "e68ac4a2-38bf-4fc8-9f56-df7215b4e4ba",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 284,
+            "y": 27
+          },
+          "nodeIndex": "vw_compensation_performance",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 852,
+            "y": 25
+          },
+          "nodeIndex": "wi_report vw_attrition_by_role",
+          "nodeLineageTag": "8609ee00-0fa9-42a7-a272-5d5888a6e774",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1136,
+            "y": 25
+          },
+          "nodeIndex": "wi_report vw_attrition_by_tenure",
+          "nodeLineageTag": "97ee2a0c-5ff3-42b2-a790-8c80e0d02333",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 66.222222222222229,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Nexora_Workforce_Intelligence_recovery"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "c903be4c-ebc2-42e3-94fd-7bea2444088e"
+  }
+}

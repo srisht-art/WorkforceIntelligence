@@ -1,0 +1,129 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "comp_table",
+  "position": {
+    "x": 40,
+    "y": 510,
+    "z": 0,
+    "width": 1840,
+    "height": 530,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "vw_compensation_performance"
+                    }
+                  },
+                  "Property": "department"
+                }
+              },
+              "queryRef": "vw_compensation_performance.department",
+              "nativeQueryRef": "department"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "vw_compensation_performance"
+                    }
+                  },
+                  "Property": "job_role"
+                }
+              },
+              "queryRef": "vw_compensation_performance.job_role",
+              "nativeQueryRef": "job_role"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "vw_compensation_performance"
+                    }
+                  },
+                  "Property": "performance_rating"
+                }
+              },
+              "queryRef": "vw_compensation_performance.performance_rating",
+              "nativeQueryRef": "performance_rating"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "vw_compensation_performance"
+                    }
+                  },
+                  "Property": "Group Employees"
+                }
+              },
+              "queryRef": "vw_compensation_performance.Group Employees",
+              "nativeQueryRef": "Group Employees"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "vw_compensation_performance"
+                    }
+                  },
+                  "Property": "Group Median Income"
+                }
+              },
+              "queryRef": "vw_compensation_performance.Group Median Income",
+              "nativeQueryRef": "Group Median Income"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "vw_compensation_performance"
+                    }
+                  },
+                  "Property": "Group Mean Income"
+                }
+              },
+              "queryRef": "vw_compensation_performance.Group Mean Income",
+              "nativeQueryRef": "Group Mean Income"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Income by Department, Job Role and Performance Rating'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

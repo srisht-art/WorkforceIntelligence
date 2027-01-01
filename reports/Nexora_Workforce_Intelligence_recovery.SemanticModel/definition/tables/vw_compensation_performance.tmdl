@@ -1,0 +1,97 @@
+table vw_compensation_performance
+	lineageTag: 40a7b573-478d-4af4-b5fd-769fc3972d11
+
+	measure 'Group Employees' = IF ( COUNTROWS ( 'vw_compensation_performance' ) = 1, MAX ( 'vw_compensation_performance'[eligible_employee_count] ) )
+		formatString: #,0
+		lineageTag: fa095b3a-00e8-408e-b448-ca35ffd9c099
+
+	measure 'Group Median Income' = IF ( COUNTROWS ( 'vw_compensation_performance' ) = 1, MAX ( 'vw_compensation_performance'[median_monthly_income] ) )
+		formatString: #,0
+		lineageTag: 86d3037a-08be-477d-a357-597ee9667990
+
+	measure 'Group Mean Income' = IF ( COUNTROWS ( 'vw_compensation_performance' ) = 1, MAX ( 'vw_compensation_performance'[mean_monthly_income] ) )
+		formatString: #,0
+		lineageTag: 5c6b2843-01c0-4a38-b0f8-b6e73b06fb1a
+
+	measure 'Weighted Mean Income' =
+			VAR r = FILTER ( 'vw_compensation_performance', NOT ISBLANK ( 'vw_compensation_performance'[mean_monthly_income] ) && NOT ISBLANK ( 'vw_compensation_performance'[eligible_employee_count] ) )
+			RETURN DIVIDE ( SUMX ( r, 'vw_compensation_performance'[mean_monthly_income] * 'vw_compensation_performance'[eligible_employee_count] ), SUMX ( r, 'vw_compensation_performance'[eligible_employee_count] ) )
+		formatString: #,0
+		lineageTag: 1418c9fa-f2aa-4763-a439-2cbd333589cc
+
+	column snapshot_id
+		dataType: int64
+		formatString: 0
+		lineageTag: b4c652a4-fd20-4bbf-86df-cf9824e5cafa
+		summarizeBy: sum
+		sourceColumn: snapshot_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column department
+		dataType: string
+		lineageTag: 3968725a-6549-48af-9499-4602253a0a86
+		summarizeBy: none
+		sourceColumn: department
+
+		annotation SummarizationSetBy = Automatic
+
+	column job_role
+		dataType: string
+		lineageTag: 319f06dc-2af4-48db-a205-160fe88c5d86
+		summarizeBy: none
+		sourceColumn: job_role
+
+		annotation SummarizationSetBy = Automatic
+
+	column performance_rating
+		dataType: int64
+		formatString: 0
+		lineageTag: 05679ad3-892e-45fb-ba6c-f92350069820
+		summarizeBy: none
+		sourceColumn: performance_rating
+
+		annotation SummarizationSetBy = Automatic
+
+	column eligible_employee_count
+		dataType: int64
+		formatString: 0
+		lineageTag: dd207ca5-6ee0-4a51-acc3-9967f117c42f
+		summarizeBy: sum
+		sourceColumn: eligible_employee_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column mean_monthly_income
+		dataType: double
+		lineageTag: 7378d2ca-be82-4e54-9869-627e125e90c9
+		summarizeBy: sum
+		sourceColumn: mean_monthly_income
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column median_monthly_income
+		dataType: double
+		lineageTag: bd33d72d-d5cd-44ad-af74-5470db1a65a9
+		summarizeBy: sum
+		sourceColumn: median_monthly_income
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition vw_compensation_performance = m
+		mode: import
+		source =
+				let
+				  Source = PostgreSQL.Database("127.0.0.1:5432", "workforce_intelligence_scratch"),
+				  #"Navigation 1" = Source{[Schema = "wi_report", Item = "vw_compensation_performance"]}[Data]
+				in
+				  #"Navigation 1"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

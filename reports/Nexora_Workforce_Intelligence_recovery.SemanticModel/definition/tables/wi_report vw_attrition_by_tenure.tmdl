@@ -1,0 +1,95 @@
+table 'wi_report vw_attrition_by_tenure'
+	lineageTag: 97ee2a0c-5ff3-42b2-a790-8c80e0d02333
+
+	measure 'Tenure Attrition Rate' =
+			VAR r = FILTER ( 'wi_report vw_attrition_by_tenure', NOT ISBLANK ( 'wi_report vw_attrition_by_tenure'[attrition_yes_count] ) && NOT ISBLANK ( 'wi_report vw_attrition_by_tenure'[attrition_no_count] ) )
+			RETURN DIVIDE ( SUMX ( r, 'wi_report vw_attrition_by_tenure'[attrition_yes_count] ), SUMX ( r, 'wi_report vw_attrition_by_tenure'[attrition_yes_count] + 'wi_report vw_attrition_by_tenure'[attrition_no_count] ) )
+		formatString: 0.0%
+		lineageTag: 6239839f-3cb4-43cf-b476-77774f0a389a
+
+	measure 'Tenure Headcount' =
+			VAR r = FILTER ( 'wi_report vw_attrition_by_tenure', NOT ISBLANK ( 'wi_report vw_attrition_by_tenure'[attrition_yes_count] ) && NOT ISBLANK ( 'wi_report vw_attrition_by_tenure'[attrition_no_count] ) )
+			RETURN SUMX ( r, 'wi_report vw_attrition_by_tenure'[headcount] )
+		formatString: #,0
+		lineageTag: e08ed813-c0b3-4f21-9e4c-939504221196
+
+	measure 'Tenure Leavers' =
+			VAR r = FILTER ( 'wi_report vw_attrition_by_tenure', NOT ISBLANK ( 'wi_report vw_attrition_by_tenure'[attrition_yes_count] ) && NOT ISBLANK ( 'wi_report vw_attrition_by_tenure'[attrition_no_count] ) )
+			RETURN SUMX ( r, 'wi_report vw_attrition_by_tenure'[attrition_yes_count] )
+		formatString: #,0
+		lineageTag: 6f52d53d-17ba-45e1-9e0a-3cda17eda581
+
+	column snapshot_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 1232e66d-f80f-424a-80e2-c2496c54eab6
+		summarizeBy: sum
+		sourceColumn: snapshot_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column department
+		dataType: string
+		lineageTag: 99176718-e15d-4de8-adde-4d922091d181
+		summarizeBy: none
+		sourceColumn: department
+
+		annotation SummarizationSetBy = Automatic
+
+	column tenure_band
+		dataType: string
+		lineageTag: 80a5872d-6e1e-42c9-9947-395ef48310d4
+		summarizeBy: none
+		sourceColumn: tenure_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column headcount
+		dataType: int64
+		formatString: 0
+		lineageTag: 9f87afc2-52f5-4e1e-bfe1-dbe0ad1f9190
+		summarizeBy: sum
+		sourceColumn: headcount
+
+		annotation SummarizationSetBy = Automatic
+
+	column attrition_yes_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 5711abce-f68e-411e-bdcf-4e4c92fb3895
+		summarizeBy: sum
+		sourceColumn: attrition_yes_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column attrition_no_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 2c269258-a63a-450e-8edf-f2de740ce608
+		summarizeBy: sum
+		sourceColumn: attrition_no_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column attrition_share_pct
+		dataType: double
+		lineageTag: ca7be28e-2290-414f-bb2c-4f42e8e2c415
+		summarizeBy: sum
+		sourceColumn: attrition_share_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'wi_report vw_attrition_by_tenure' = m
+		mode: import
+		source =
+				let
+				  Source = PostgreSQL.Database("127.0.0.1:5432", "workforce_intelligence_scratch"),
+				  #"Navigation 1" = Source{[Schema = "wi_report", Item = "vw_attrition_by_tenure"]}[Data],
+				  #"Labelled" = Table.TransformColumns(#"Navigation 1", {{"tenure_band", each Record.FieldOrDefault([T1 = "T1: 0-1 years", T2 = "T2: 2-5 years", T3 = "T3: 6-10 years", T4 = "T4: 11+ years"], _, _), type text}})
+				in
+				  #"Labelled"
+
+	annotation PBI_ResultType = Table
+
