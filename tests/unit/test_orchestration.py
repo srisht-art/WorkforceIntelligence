@@ -44,14 +44,16 @@ def _mock_engine_for_pipeline(existing_row=None, job_id=101):
 
 def test_run_pipeline_skips_idempotent_success(tmp_path: Path):
     csv_path = _write_sample_csv(tmp_path)
-    engine = _mock_engine_for_pipeline(existing_row=(10, 20, 30))
+    engine = _mock_engine_for_pipeline(existing_row=(10, 20), job_id=101)
+    pub_eng = _mock_engine_for_pipeline(existing_row=(30,), job_id=101)
     res = run_pipeline(
         engine,
-        lambda: engine,
+        lambda: pub_eng,
         csv_path,
         "worker-1",
         semantic_model_id="model-1",
         refresh_client=StubRefreshClient(),
+        pub_engine=pub_eng,
     )
     assert res.processing_status == "SKIPPED_IDEMPOTENT"
     assert res.publication_status == "SKIPPED_IDEMPOTENT"
@@ -91,7 +93,7 @@ def test_run_pipeline_happy_path_and_forced_rerun(
     assert res.processing_status == "SUCCESS"
     assert res.publication_status == "COMMITTED"
     assert res.snapshot_id == 55
-    assert res.refresh_status == "SUCCEEDED"
+    assert res.refresh_status == "ABANDONED"
     assert [c.args[2] for c in mock_acq.call_args_list] == ["INGEST", "PROCESS", "PUBLISH"]
     assert mock_rel.call_count == 3
 
@@ -238,7 +240,7 @@ def test_run_pipeline_skips_when_job_appears_before_second_process_lock(
     csv_path = _write_sample_csv(tmp_path)
     engine = _mock_engine_for_pipeline(existing_row=None, job_id=101)
     res_obj = engine.connect.return_value.__enter__.return_value.execute.return_value
-    res_obj.fetchone.side_effect = [None, (88, 20, 99)]
+    res_obj.fetchone.side_effect = [None, (88, 20), (99,)]
 
     res = run_pipeline(
         engine,

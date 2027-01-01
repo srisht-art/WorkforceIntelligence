@@ -12,14 +12,16 @@ from workforce_intelligence.processing.transformer import derive_age_band, deriv
 @dataclass(frozen=True)
 class AggregateBundle:
     workforce_overview: list[dict[str, Any]]
-    attrition_patterns: list[dict[str, Any]]
+    attrition_by_role: list[dict[str, Any]]
+    attrition_by_tenure: list[dict[str, Any]]
     compensation_performance: list[dict[str, Any]]
     tenure_career_development: list[dict[str, Any]]
 
     def validate_non_empty(self) -> None:
         if (
             not self.workforce_overview
-            or not self.attrition_patterns
+            or not self.attrition_by_role
+            or not self.attrition_by_tenure
             or not self.compensation_performance
             or not self.tenure_career_development
         ):
@@ -36,7 +38,8 @@ def _pct(yes: int, no: int) -> Decimal | None:
 def build_aggregates(records: list[dict[str, Any]]) -> AggregateBundle:
     """Build all 4 aggregate datasets from ACCEPTED / ACCEPTED_WITH_WARNING payloads."""
     wo_groups: dict[tuple[str, int, str, str], list[str]] = defaultdict(list)
-    ap_groups: dict[tuple[str, str, str, str, str], list[str]] = defaultdict(list)
+    dr_groups: dict[tuple[str, str], list[str]] = defaultdict(list)
+    dt_groups: dict[tuple[str, str], list[str]] = defaultdict(list)
     cp_groups: dict[tuple[str, str, int], list[Decimal]] = defaultdict(list)
     tc_groups: dict[tuple[str, str, str], list[tuple[int, int]]] = defaultdict(list)
 
@@ -55,9 +58,11 @@ def build_aggregates(records: list[dict[str, Any]]) -> AggregateBundle:
         yslp = rec["YearsSinceLastPromotion"]
 
         wo_groups[(dept, lvl, gender, age_b)].append(attr)
-        ap_groups[(dept, role, gender, age_b, ten_b)].append(attr)
-        if rec.get("MonthlyIncome") is not None:
-            cp_groups[(dept, role, rating)].append(Decimal(str(rec["MonthlyIncome"])))
+        dr_groups[(dept, role)].append(attr)
+        dt_groups[(dept, ten_b)].append(attr)
+        if rec.get("MonthlyIncome") is None:
+            raise ValueError("CP population assumption violated: NULL MonthlyIncome found")
+        cp_groups[(dept, role, rating)].append(Decimal(str(rec["MonthlyIncome"])))
         tc_groups[(dept, role, ten_b)].append((yac, yslp))
 
     wo_rows = []
@@ -70,12 +75,22 @@ def build_aggregates(records: list[dict[str, Any]]) -> AggregateBundle:
             "attrition_share_pct": _pct(yes, no),
         })
 
-    ap_rows = []
-    for (dept, role, gender, age_b, ten_b), attrs in sorted(ap_groups.items()):
+    dr_rows = []
+    for (dept, role), attrs in sorted(dr_groups.items()):
         yes = sum(1 for a in attrs if a == "Yes")
         no = sum(1 for a in attrs if a == "No")
-        ap_rows.append({
-            "department": dept, "job_role": role, "gender": gender, "age_band": age_b, "tenure_band": ten_b,
+        dr_rows.append({
+            "department": dept, "job_role": role,
+            "headcount": yes + no, "attrition_yes_count": yes, "attrition_no_count": no,
+            "attrition_share_pct": _pct(yes, no),
+        })
+
+    dt_rows = []
+    for (dept, ten_b), attrs in sorted(dt_groups.items()):
+        yes = sum(1 for a in attrs if a == "Yes")
+        no = sum(1 for a in attrs if a == "No")
+        dt_rows.append({
+            "department": dept, "tenure_band": ten_b,
             "headcount": yes + no, "attrition_yes_count": yes, "attrition_no_count": no,
             "attrition_share_pct": _pct(yes, no),
         })
@@ -105,6 +120,6 @@ def build_aggregates(records: list[dict[str, Any]]) -> AggregateBundle:
             "mean_years_since_last_promotion": (Decimal(sum_yslp) / Decimal(cnt)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP),
         })
 
-    bundle = AggregateBundle(wo_rows, ap_rows, cp_rows, tc_rows)
+    bundle = AggregateBundle(wo_rows, dr_rows, dt_rows, cp_rows, tc_rows)
     bundle.validate_non_empty()
     return bundle

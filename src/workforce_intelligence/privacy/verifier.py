@@ -103,16 +103,16 @@ def verify_transformed_bundle(
         if (yes is None or no is None) and pct is not None:
             raise PrivacyVerificationError(f"Leaked WO attrition_share_pct: {r}")
 
-    for r in bundle.attrition_patterns:
+    for r in bundle.attrition_by_role + bundle.attrition_by_tenure:
         hc, yes, no, pct = r["headcount"], r["attrition_yes_count"], r["attrition_no_count"], r["attrition_share_pct"]
         if hc is not None and 0 < int(hc) < 10:
-            raise PrivacyVerificationError(f"Exposed small AP headcount: {r}")
+            raise PrivacyVerificationError(f"Exposed small attrition headcount: {r}")
         if hc is None and any(v is not None for v in (yes, no, pct)):
-            raise PrivacyVerificationError(f"Leaked AP dependent measure on suppressed row: {r}")
+            raise PrivacyVerificationError(f"Leaked attrition dependent measure on suppressed row: {r}")
         if (yes is not None and 0 < int(yes) < 10) or (no is not None and 0 < int(no) < 10):
-            raise PrivacyVerificationError(f"Exposed small AP attrition count: {r}")
+            raise PrivacyVerificationError(f"Exposed small attrition count: {r}")
         if (yes is None or no is None) and pct is not None:
-            raise PrivacyVerificationError(f"Leaked AP attrition_share_pct: {r}")
+            raise PrivacyVerificationError(f"Leaked attrition_share_pct: {r}")
 
     for r in bundle.compensation_performance:
         cnt = r["eligible_employee_count"]
@@ -140,14 +140,22 @@ def verify_transformed_bundle(
                 sup_keys.add(("vw_workforce_overview:attrition_yes", dt))
             if r["attrition_no_count"] is None:
                 sup_keys.add(("vw_workforce_overview:attrition_no", dt))
-        for r in bundle.attrition_patterns:
-            dt = (str(r["department"]), str(r["job_role"]), str(r["gender"]), str(r["age_band"]), str(r["tenure_band"]))
+        for r in bundle.attrition_by_role:
+            dt = (str(r["department"]), str(r["job_role"]))
             if r["headcount"] is None:
-                sup_keys.add(("vw_attrition_patterns", dt))
+                sup_keys.add(("vw_attrition_by_role", dt))
             if r["attrition_yes_count"] is None:
-                sup_keys.add(("vw_attrition_patterns:attrition_yes", dt))
+                sup_keys.add(("vw_attrition_by_role:attrition_yes", dt))
             if r["attrition_no_count"] is None:
-                sup_keys.add(("vw_attrition_patterns:attrition_no", dt))
+                sup_keys.add(("vw_attrition_by_role:attrition_no", dt))
+        for r in bundle.attrition_by_tenure:
+            dt = (str(r["department"]), str(r["tenure_band"]))
+            if r["headcount"] is None:
+                sup_keys.add(("vw_attrition_by_tenure", dt))
+            if r["attrition_yes_count"] is None:
+                sup_keys.add(("vw_attrition_by_tenure:attrition_yes", dt))
+            if r["attrition_no_count"] is None:
+                sup_keys.add(("vw_attrition_by_tenure:attrition_no", dt))
         for r in bundle.compensation_performance:
             if r["eligible_employee_count"] is None:
                 sup_keys.add(("vw_compensation_performance", (str(r["department"]), str(r["job_role"]), str(r["performance_rating"]))))

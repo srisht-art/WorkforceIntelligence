@@ -35,7 +35,7 @@ def test_build_aggregates_reconciles_counts_and_income():
 
 def test_empty_aggregate_dataset_rejected():
     with pytest.raises(ValueError, match="Empty aggregate dataset"):
-        AggregateBundle([], [], [], []).validate_non_empty()
+        AggregateBundle([], [], [], [], []).validate_non_empty()
 
 
 def test_publish_snapshot_blocks_failed_privacy_gate():
@@ -55,7 +55,7 @@ def test_publish_snapshot_success_path():
     r_lease = MagicMock(); r_lease.fetchone.return_value = (1,)
     r_exist = MagicMock(); r_exist.fetchone.return_value = None
     r_snap = MagicMock(); r_snap.scalar_one.return_value = 42
-    conn.execute.side_effect = [r_lease, r_exist, r_snap] + [MagicMock() for _ in range(8)]
+    conn.execute.side_effect = [r_lease, r_exist, r_snap] + [MagicMock() for _ in range(9)]
     engine = MagicMock()
     engine.begin.return_value.__enter__.return_value = conn
 
@@ -67,7 +67,7 @@ def test_publish_snapshot_success_path():
     sid = publish_snapshot(engine, "actor", 10, 20, bundle, "s1", "p1", "r1", "a" * 64, ev)
     assert sid == 42
     assert sid == 42
-    assert conn.execute.call_count == 11
+    assert conn.execute.call_count == 12
 
 
 def test_publish_snapshot_idempotent_retry_returns_existing():

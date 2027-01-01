@@ -31,7 +31,7 @@ def main() -> None:
                 "filter": {
                     "Version": 2,
                     "From": [{"Name": "t", "Entity": T, "Type": 0}],
-                    "Where": [{"Condition": {"In": {"Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "t"}}, "Property": "snapshot_id"}}], "Values": [[{"Literal": {"Value": "8L"}}]]}}}],
+                    "Where": [{"Condition": {"In": {"Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "t"}}, "Property": "snapshot_id"}}], "Values": [[{"Literal": {"Value": "9L"}}]]}}}],
                 },
             }]
         },

@@ -5,8 +5,13 @@ from typing import Literal, Protocol
 
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
+from sqlalchemy.exc import IntegrityError
 
 TerminalRefreshStatus = Literal["SUCCEEDED", "FAILED", "ABANDONED"]
+
+
+class RefreshInProgressError(RuntimeError):
+    """Raised when an IN_PROGRESS refresh already exists for semantic_model_id."""
 
 
 class RefreshClient(Protocol):
@@ -40,15 +45,22 @@ def start_refresh(engine: Engine, semantic_model_id: str, snapshot_id: int) -> i
     """Insert a new IN_PROGRESS row in wi_pub.refresh_control before external refresh."""
     if not semantic_model_id or not semantic_model_id.strip():
         raise ValueError("semantic_model_id must be non-empty")
-    with engine.begin() as conn:
-        refresh_id = conn.execute(
-            text("""
-                INSERT INTO wi_pub.refresh_control (semantic_model_id, snapshot_id, refresh_status)
-                VALUES (:model_id, :sid, 'IN_PROGRESS')
-                RETURNING refresh_id
-            """),
-            {"model_id": semantic_model_id, "sid": snapshot_id},
-        ).scalar_one()
+    try:
+        with engine.begin() as conn:
+            refresh_id = conn.execute(
+                text("""
+                    INSERT INTO wi_pub.refresh_control (semantic_model_id, snapshot_id, refresh_status)
+                    VALUES (:model_id, :sid, 'IN_PROGRESS')
+                    RETURNING refresh_id
+                """),
+                {"model_id": semantic_model_id, "sid": snapshot_id},
+            ).scalar_one()
+    except IntegrityError as exc:
+        if "uq_refresh_one_in_progress_per_model" in str(exc):
+            raise RefreshInProgressError(
+                f"A refresh is already IN_PROGRESS for semantic_model_id={semantic_model_id!r}"
+            ) from exc
+        raise
     return int(refresh_id)
 
 
@@ -115,10 +127,31 @@ def execute_refresh_handoff(
     try:
         req_id = refresh_client.trigger_refresh(semantic_model_id, snapshot_id)
     except Exception:
+        if isinstance(refresh_client, StubRefreshClient):
+            complete_refresh(
+                engine,
+                refresh_id,
+                "ABANDONED",
+                abandoned_reason="StubRefreshClient: no external Power BI refresh executed",
+            )
+            return RefreshHandoffResult(
+                refresh_id=refresh_id,
+                refresh_status="ABANDONED",
+                pbi_refresh_request_id=None,
+            )
         return RefreshHandoffResult(refresh_id=refresh_id, refresh_status="IN_PROGRESS", pbi_refresh_request_id=None)
 
     if req_id is not None and req_id.strip():
         record_refresh_request_id(engine, refresh_id, req_id)
+
+    if isinstance(refresh_client, StubRefreshClient):
+        complete_refresh(
+            engine,
+            refresh_id,
+            "ABANDONED",
+            abandoned_reason="StubRefreshClient: no external Power BI refresh executed",
+        )
+        return RefreshHandoffResult(refresh_id=refresh_id, refresh_status="ABANDONED", pbi_refresh_request_id=req_id)
 
     if confirmed_outcome in ("SUCCEEDED", "FAILED"):
         complete_refresh(engine, refresh_id, confirmed_outcome)

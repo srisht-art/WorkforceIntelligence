@@ -76,24 +76,34 @@ def compute_idempotency_key(
     return hashlib.sha256(payload).hexdigest()
 
 
-def _find_existing_success_job(conn: Any, idempotency_key: str) -> tuple[int, int, int | None] | None:
-    existing = conn.execute(
+def _find_existing_success_job(proc_conn: Any, pub_eng: Engine, idempotency_key: str) -> tuple[int, int, int | None] | None:
+    existing = proc_conn.execute(
         text("""
-            SELECT pj.job_id, pj.batch_id, ps.snapshot_id
-            FROM wi_process.processing_job pj
-            LEFT JOIN wi_pub.published_snapshot ps
-              ON ps.job_id = pj.job_id AND ps.is_eligible_for_reporting = TRUE
-            WHERE pj.idempotency_key = :ikey
-              AND pj.is_forced_rerun = FALSE
-              AND pj.job_status = 'SUCCESS'
-            ORDER BY pj.job_id DESC
+            SELECT job_id, batch_id
+            FROM wi_process.processing_job
+            WHERE idempotency_key = :ikey
+              AND is_forced_rerun = FALSE
+              AND job_status = 'SUCCESS'
+            ORDER BY job_id DESC
             LIMIT 1
         """),
         {"ikey": idempotency_key},
     ).fetchone()
     if existing is None:
         return None
-    return int(existing[0]), int(existing[1]), (int(existing[2]) if existing[2] is not None else None)
+    jid, bid = int(existing[0]), int(existing[1])
+    with pub_eng.connect() as pub_conn:
+        snap = pub_conn.execute(
+            text("""
+                SELECT snapshot_id
+                FROM wi_pub.published_snapshot
+                WHERE job_id = :jid AND is_eligible_for_reporting = TRUE
+                ORDER BY snapshot_id DESC
+                LIMIT 1
+            """),
+            {"jid": jid},
+        ).fetchone()
+    return jid, bid, (int(snap[0]) if snap is not None else None)
 
 
 def _load_accepted_outcomes(conn: Any, job_id: int) -> list[dict[str, Any]]:
@@ -223,7 +233,7 @@ def run_pipeline(
         precheck_lock_held = True
         try:
             with proc_eng.connect() as conn:
-                found = _find_existing_success_job(conn, idempotency_key)
+                found = _find_existing_success_job(conn, pub_eng, idempotency_key)
                 if found is not None:
                     ex_jid, ex_bid, ex_sid = found
                     if ex_sid is not None:
@@ -269,7 +279,7 @@ def run_pipeline(
         try:
             with locked_write_transaction(proc_eng, actor) as conn:
                 if not force_rerun:
-                    found = _find_existing_success_job(conn, idempotency_key)
+                    found = _find_existing_success_job(conn, pub_eng, idempotency_key)
                     if found is not None:
                         ex_jid, ex_bid, ex_sid = found
                         if ex_sid is not None:
