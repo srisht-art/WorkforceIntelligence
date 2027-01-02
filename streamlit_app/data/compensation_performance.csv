@@ -1,0 +1,23 @@
+department,job_role,performance_rating,eligible_employee_count,mean_monthly_income,median_monthly_income
+Human Resources,Human Resources,3,,,
+Human Resources,Human Resources,4,,,
+Human Resources,Manager,3,,,
+Human Resources,Manager,4,,,
+Research & Development,Healthcare Representative,3,111,7421.30,6755.00
+Research & Development,Healthcare Representative,4,20,8125.20,7604.50
+Research & Development,Laboratory Technician,3,217,3272.40,2974.00
+Research & Development,Laboratory Technician,4,42,3055.14,2780.00
+Research & Development,Manager,3,44,17363.89,17892.50
+Research & Development,Manager,4,10,16102.70,16838.50
+Research & Development,Manufacturing Director,3,118,7151.64,6390.50
+Research & Development,Manufacturing Director,4,27,7922.30,7406.00
+Research & Development,Research Director,3,,,
+Research & Development,Research Director,4,,,
+Research & Development,Research Scientist,3,243,3277.76,2911.00
+Research & Development,Research Scientist,4,49,3052.57,2700.00
+Sales,Manager,3,,,
+Sales,Manager,4,,,
+Sales,Sales Executive,3,285,7025.66,6380.00
+Sales,Sales Executive,4,41,6219.56,5460.00
+Sales,Sales Representative,3,71,2598.82,2579.00
+Sales,Sales Representative,4,12,2786.83,2520.00
