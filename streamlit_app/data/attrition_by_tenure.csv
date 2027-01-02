@@ -1,0 +1,13 @@
+department,tenure_band,headcount,attrition_yes_count,attrition_no_count
+Human Resources,T1,,,
+Human Resources,T2,31,,
+Human Resources,T3,18,,
+Human Resources,T4,,,
+Research & Development,T1,149,47,102
+Research & Development,T2,371,45,326
+Research & Development,T3,286,34,252
+Research & Development,T4,155,,
+Sales,T1,61,24,37
+Sales,T2,159,36,123
+Sales,T3,144,20,124
+Sales,T4,82,12,70

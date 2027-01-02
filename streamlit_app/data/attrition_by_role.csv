@@ -1,0 +1,12 @@
+department,job_role,headcount,attrition_yes_count,attrition_no_count
+Human Resources,Human Resources,52,12,40
+Human Resources,Manager,11,,
+Research & Development,Healthcare Representative,131,,
+Research & Development,Laboratory Technician,259,62,197
+Research & Development,Manager,54,,
+Research & Development,Manufacturing Director,145,10,135
+Research & Development,Research Director,80,,
+Research & Development,Research Scientist,292,47,245
+Sales,Manager,37,,
+Sales,Sales Executive,326,57,269
+Sales,Sales Representative,83,,

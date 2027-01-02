@@ -1,0 +1,44 @@
+department,job_role,tenure_band,headcount,mean_years_at_company,mean_years_since_last_promotion
+Human Resources,Human Resources,T1,,,
+Human Resources,Human Resources,T2,,,
+Human Resources,Human Resources,T3,,,
+Human Resources,Human Resources,T4,,,
+Human Resources,Manager,T2,,,
+Human Resources,Manager,T3,,,
+Human Resources,Manager,T4,,,
+Research & Development,Healthcare Representative,T1,,,
+Research & Development,Healthcare Representative,T2,37,3.86,0.95
+Research & Development,Healthcare Representative,T3,51,7.96,2.27
+Research & Development,Healthcare Representative,T4,,,
+Research & Development,Laboratory Technician,T1,,,
+Research & Development,Laboratory Technician,T2,112,3.62,0.88
+Research & Development,Laboratory Technician,T3,66,8.20,2.55
+Research & Development,Laboratory Technician,T4,,,
+Research & Development,Manager,T1,,,
+Research & Development,Manager,T2,,,
+Research & Development,Manager,T3,,,
+Research & Development,Manager,T4,26,22.23,8.35
+Research & Development,Manufacturing Director,T1,,,
+Research & Development,Manufacturing Director,T2,49,3.88,0.86
+Research & Development,Manufacturing Director,T3,58,8.31,2.47
+Research & Development,Manufacturing Director,T4,,,
+Research & Development,Research Director,T1,,,
+Research & Development,Research Director,T2,,,
+Research & Development,Research Director,T3,,,
+Research & Development,Research Director,T4,33,18.97,5.97
+Research & Development,Research Scientist,T1,,,
+Research & Development,Research Scientist,T2,138,3.66,1.01
+Research & Development,Research Scientist,T3,80,7.95,2.71
+Research & Development,Research Scientist,T4,,,
+Sales,Manager,T1,,,
+Sales,Manager,T2,,,
+Sales,Manager,T3,,,
+Sales,Manager,T4,22,22.68,5.82
+Sales,Sales Executive,T1,,,
+Sales,Sales Executive,T2,114,3.86,0.89
+Sales,Sales Executive,T3,129,8.26,2.71
+Sales,Sales Executive,T4,,,
+Sales,Sales Representative,T1,30,0.77,0.10
+Sales,Sales Representative,T2,,,
+Sales,Sales Representative,T3,,,
+Sales,Sales Representative,T4,,,
