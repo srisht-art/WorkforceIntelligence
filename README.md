@@ -88,3 +88,7 @@ The second command runs the pipeline on a temporary copy of the database.
 | `reports` | Power BI project |
 | `tests` | Unit and integration tests |
 | `docs` | Design documents and screenshots |
+
+## Live demo
+
+[Open the dashboard](https://workforceintelligence-hdbgsxj9yrfugn4yslpknh.streamlit.app/). It shows a saved export of the protected views, not a live database connection.
