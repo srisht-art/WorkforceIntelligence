@@ -85,7 +85,7 @@ table 'wi_report vw_attrition_by_role'
 		mode: import
 		source =
 				let
-				  Source = PostgreSQL.Database("127.0.0.1:5432", "workforce_intelligence_scratch"),
+				  Source = PostgreSQL.Database("127.0.0.1:5432", "workforce_intelligence_scratch", [CreateNavigationProperties=false]),
 				  #"Navigation 1" = Source{[Schema = "wi_report", Item = "vw_attrition_by_role"]}[Data]
 				in
 				  #"Navigation 1"

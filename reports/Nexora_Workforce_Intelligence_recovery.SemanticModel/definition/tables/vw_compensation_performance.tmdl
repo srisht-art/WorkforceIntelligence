@@ -86,12 +86,10 @@ table vw_compensation_performance
 		mode: import
 		source =
 				let
-				  Source = PostgreSQL.Database("127.0.0.1:5432", "workforce_intelligence_scratch"),
+				  Source = PostgreSQL.Database("127.0.0.1:5432", "workforce_intelligence_scratch", [CreateNavigationProperties=false]),
 				  #"Navigation 1" = Source{[Schema = "wi_report", Item = "vw_compensation_performance"]}[Data]
 				in
 				  #"Navigation 1"
-
-	changedProperty = Name
 
 	annotation PBI_ResultType = Table
 
