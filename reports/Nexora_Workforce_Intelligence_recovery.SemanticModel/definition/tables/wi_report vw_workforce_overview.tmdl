@@ -129,7 +129,7 @@ table 'wi_report vw_workforce_overview'
 		mode: import
 		source =
 				let
-				  Source = PostgreSQL.Database("127.0.0.1:5432", "workforce_intelligence_scratch"),
+				  Source = PostgreSQL.Database("127.0.0.1:5432", "workforce_intelligence_scratch", [CreateNavigationProperties=false]),
 				  #"Navigation 1" = Source{[Schema = "wi_report", Item = "vw_workforce_overview"]}[Data],
 				  #"Labelled" = Table.TransformColumns(#"Navigation 1", {{"age_band", each Record.FieldOrDefault([A1 = "A1: 18-24", A2 = "A2: 25-34", A3 = "A3: 35-44", A4 = "A4: 45-54", A5 = "A5: 55-60"], _, _), type text}})
 				in

@@ -85,7 +85,7 @@ table 'wi_report vw_attrition_by_tenure'
 		mode: import
 		source =
 				let
-				  Source = PostgreSQL.Database("127.0.0.1:5432", "workforce_intelligence_scratch"),
+				  Source = PostgreSQL.Database("127.0.0.1:5432", "workforce_intelligence_scratch", [CreateNavigationProperties=false]),
 				  #"Navigation 1" = Source{[Schema = "wi_report", Item = "vw_attrition_by_tenure"]}[Data],
 				  #"Labelled" = Table.TransformColumns(#"Navigation 1", {{"tenure_band", each Record.FieldOrDefault([T1 = "T1: 0-1 years", T2 = "T2: 2-5 years", T3 = "T3: 6-10 years", T4 = "T4: 11+ years"], _, _), type text}})
 				in
